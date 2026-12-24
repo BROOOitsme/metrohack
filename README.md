@@ -22,7 +22,7 @@ An open-source mod menu for Geometry Dash 2.2091, with noclip, hitboxes, a speed
 - **Replays:** record a run, play it back, save and load it
 - **Display:** FPS unlock, physics TPS and frame extrapolation
 - **Status:** cheat indicator, FPS, CPS, percentage, attempts, noclip accuracy and more, on screen while you play
-- **Cosmetic:** no shake, no particles, no glow, solid wave trail, icon randomiser and more
+- **Cosmetic:** no shake, no particles, no glow, solid wave trail, icon randomiser, and an icon menu with its own icon and colours for every gamemode
 - **Bypass:** unlock icons, main levels, shops and vaults
 - **Creator:** copy hack, verify hack, longer levels, free scroll and custom object bypass
 

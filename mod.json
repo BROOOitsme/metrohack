@@ -5,7 +5,7 @@
 	},
 	"id": "metrohack.menu",
 	"name": "MetroHack",
-	"version": "v0.1.2",
+	"version": "v0.1.3",
 	"developer": "MetroHack contributors",
 	"description": "A free, open-source mod menu for Geometry Dash.",
 	"resources": {
