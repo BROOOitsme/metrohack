@@ -57,3 +57,10 @@ new IntersectionObserver((entries) => {
   visible = entries[0].isIntersecting;
   if (visible) requestAnimationFrame(() => menu.classList.remove("waiting"));
 }).observe(menu);
+
+// The download starts as usual. This only says what Windows shows when the installer is opened.
+const warning = document.getElementById("warning");
+for (const link of document.querySelectorAll('a[href$="Installer.exe"]')) {
+  link.addEventListener("click", () => warning.showModal());
+}
+warning.addEventListener("click", (event) => { if (event.target === warning) warning.close(); });
