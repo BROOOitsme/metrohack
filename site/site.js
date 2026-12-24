@@ -18,7 +18,7 @@ menu.addEventListener("click", (event) => {
   const name = document.createElement("strong");
   name.textContent = row.textContent;
   const text = document.createElement("span");
-  text.append(name, ": " + row.dataset.text + ("cheat" in row.dataset ? " Counts as a cheat." : ""));
+  text.append(name, ": " + row.dataset.text + ("cheat" in row.dataset ? " " + menu.dataset.cheatNote : ""));
   about.replaceChildren(text);
 });
 

@@ -6,14 +6,29 @@
 <title>MetroHack: a free mod menu for Geometry Dash</title>
 <meta name="description" content="A free, open-source mod menu for Geometry Dash 2.2091, with noclip, hitboxes, replays, a speedhack and a cheat indicator.">
 <meta name="theme-color" content="#4df5e1">
+<!-- the preview that Discord and others show for a link; they need the picture's full address -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Geometry Dash mod menu">
+<meta property="og:title" content="MetroHack">
+<meta property="og:description" content="A free, open-source mod menu for Geometry Dash, with {{count}} hacks, tools and settings.">
+<meta property="og:url" content="{{address}}/">
+<meta property="og:image" content="{{address}}/img/preview.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="The MetroHack logo, a black M on cyan">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" hreflang="en" href="{{address}}/">
+<link rel="alternate" hreflang="fr" href="{{address}}/fr/">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script src="lang.js"></script>
 </head>
 <body>
 <header class="top">
   <nav class="inner strip" aria-label="Main">
     <a href="https://github.com/BROOOitsme/metrohack"><span class="wide">Open source on </span>GitHub</a>
     <a href="#install">Install</a>
+    <a class="language" href="fr/" hreflang="fr" lang="fr" data-language="fr">Français</a>
     <a class="faq-button" href="#faq"><span aria-hidden="true">?</span>FAQ</a>
   </nav>
   <div class="inner hero">
@@ -71,7 +86,7 @@
       <input id="search" type="search" placeholder="Search" aria-label="Search the menu" autocomplete="off" spellcheck="false">
       <p id="about" aria-live="polite">Pick anything to see what it does.</p>
     </div>
-    <div class="menu">
+    <div class="menu" data-cheat-note="Counts as a cheat.">
 {{menu}}
     </div>
     <p id="nothing" hidden>Nothing in the menu matches that.</p>
