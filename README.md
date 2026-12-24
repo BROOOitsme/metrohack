@@ -10,7 +10,7 @@ An open-source mod menu for Geometry Dash 2.2091, with noclip, hitboxes, a speed
 
 <a href="https://metrohack.pages.dev"><img src=".github/download.svg" width="260" alt="Download here"></a>
 
-[Website](https://metrohack.pages.dev) · [Install](#install) · [FAQ](#faq) · [Build it yourself](#build-the-mod)
+[Website](https://metrohack.pages.dev) · [GitHub](https://github.com/BROOOitsme/metrohack) · [Contact](mailto:metrohack.contact@gmail.com) · [Install](#install) · [FAQ](#faq) · [Build it yourself](#build-the-mod)
 
 <img src="site/img/menu.webp" width="800" alt="The MetroHack menu open in Geometry Dash">
 
@@ -66,8 +66,8 @@ records to a list, check its rules first.
 **Why isn't it on Geode's own list?** Geode doesn't take mods that were largely written by AI, and this one was. You still
 need Geode to run it.
 
-**Something doesn't work?** [Open an issue](https://github.com/BROOOitsme/metrohack/issues) and say what you did and what
-happened.
+**Something doesn't work?** [Open an issue](https://github.com/BROOOitsme/metrohack/issues) or write to [metrohack.contact@gmail.com](mailto:metrohack.contact@gmail.com), and say
+what you did and what happened.
 
 ## Using the menu
 Press **Tab** to open the menu. Hover a greyed-out row to see why it cannot be used. Click a hack to switch it on. A corner
