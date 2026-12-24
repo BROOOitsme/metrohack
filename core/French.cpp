@@ -217,4 +217,43 @@ std::string_view frenchDescription(std::string_view id) {
     return found == texts.end() ? std::string_view{} : found->second;
 }
 
+std::string_view inFrench(std::string_view english) {
+    static std::unordered_map<std::string_view, std::string_view> const texts{
+        {"Not in MetroHack yet.",
+         "Pas encore dans MetroHack."},
+        {"Geometry Dash 2.2091 already works this way.",
+         "Geometry Dash 2.2091 marche déjà comme ça."},
+        {"Not in MetroHack: nobody has written down what it does.",
+         "Pas dans MetroHack : personne n'a écrit ce que ça fait."},
+        {"Not in MetroHack: nobody has written down what the old look was.",
+         "Pas dans MetroHack : personne n'a écrit à quoi ressemblait l'ancien style."},
+        {"MetroHack adds nothing to the level complete screen.",
+         "MetroHack n'ajoute rien à l'écran de fin de niveau."},
+        {"This has nothing to hide: MetroHack does not add what it is for.",
+         "Il n'y a rien à cacher : MetroHack n'ajoute pas ce que ça concerne."},
+        {"MetroHack's speedhack always works the classic way.",
+         "Le speedhack de MetroHack marche toujours de la façon classique."},
+        {"Install the Geode mod DevTools. It opens with F11.",
+         "Installe le mod Geode DevTools. Il s'ouvre avec F11."},
+        {"Use Frame Extrapolation Pro.",
+         "Utilise Frame Extrapolation Pro."},
+        {"Right now: clean",
+         "En ce moment : propre"},
+        {"Right now: cheating, not saving",
+         "En ce moment : triche, rien n'est enregistré"},
+        {"Right now: cheating, saving on",
+         "En ce moment : triche, enregistrement activé"},
+        {"Blocked by your ruleset or Disable Cheats",
+         "Bloqué par ton Ruleset ou par Disable Cheats"},
+        {"This switches the Geode mod AutoDeafen+, which is not installed or not turned on.",
+         "Ceci active le mod Geode AutoDeafen+, qui n'est pas installé ou pas activé."},
+        {"This switches the Geode mod Click Between Frames, which is not installed or not turned on.",
+         "Ceci active le mod Geode Click Between Frames, qui n'est pas installé ou pas activé."},
+        {"Key: ",
+         "Touche : "},
+    };
+    auto const found = texts.find(english);
+    return found == texts.end() ? english : found->second;
+}
+
 } // namespace metro

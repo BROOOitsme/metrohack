@@ -1,6 +1,7 @@
 // Plain asserts, no framework, so the core builds anywhere with just a compiler.
 #include "core/Backrooms.hpp"
 #include "core/FrameLock.hpp"
+#include "core/French.hpp"
 #include "core/MenuLayout.hpp"
 #include "core/Scatter.hpp"
 #include "core/Feature.hpp"
@@ -79,6 +80,8 @@ static void catalog() {
     std::set<int> keys;
     for (auto& f : r.all()) {
         CHECK(!f.name.empty() && !f.description.empty());
+        auto const french = frenchDescription(f.id);
+        CHECK(!french.empty() && french != f.description);
         if (f.key) CHECK(keys.insert(f.key).second); // no two defaults share a key
         std::set<std::string> ids;
         for (auto& o : f.options) {
@@ -111,7 +114,7 @@ static void menu() {
             for (auto const& cell : row.cells) {
                 if (!cell.ref.empty()) reach(cell.ref);
                 for (auto const& ref : cell.more) reach(ref);
-                if (cell.kind == Cell::Kind::Missing) CHECK(!cell.note.empty() && missing.insert(tab.name + cell.label).second);
+                if (cell.kind == Cell::Kind::Missing) CHECK(inFrench(cell.note) != cell.note && !cell.note.empty() && missing.insert(tab.name + cell.label).second);
                 if (cell.kind == Cell::Kind::Group) CHECK(!cell.label.empty() && !cell.more.empty());
             }
         }

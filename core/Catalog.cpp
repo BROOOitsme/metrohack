@@ -63,6 +63,7 @@ void registerCatalog(Registry& r) {
     action("general.menu", "Toggle Menu", Safe, "Opens and closes this menu.", 0x09 /* Tab */);
     add(Kind::Panel, "general.interface", "Interface", Safe, "Size, speed and colour of this menu. It never grows past the window.",
         {number("scale", "Scale {}x", 1.0, 0.5, 2.0), integer("animations", "Animations {}ms", 250, 0, 1000),
+         choice("language", "Language", {"Auto", "English", "Français"}),
          choice("theme", "Theme", {"Dark", "Black", "Light"}), color("accent", "Accent", {0.00f, 0.67f, 0.66f, 1.f}),
          flag("auto_scale", "Auto Scale", true), flag("auto_select", "Auto-Select", false),
          flag("updates", "Check for updates", true)});

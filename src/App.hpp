@@ -22,6 +22,8 @@ inline double now() {
     return duration<double>(steady_clock::now().time_since_epoch()).count();
 }
 
+bool computerSpeaksFrench(); ///< the language Windows is set to
+
 /// Physics steps per second. 240 unless Physics TPS is on.
 int physicsRate();
 

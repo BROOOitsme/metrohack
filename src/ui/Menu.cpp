@@ -1,4 +1,5 @@
 #include "App.hpp"
+#include "core/French.hpp"
 #include "core/MenuLayout.hpp"
 #include "core/Scatter.hpp"
 #include "ui/Theme.hpp"
@@ -267,23 +268,39 @@ void optionRow(Option& o, bool lit = false) {
     ImGui::PopID();
 }
 
+// --- language --------------------------------------------------------------------
+
+/// Descriptions follow the computer's language unless one is chosen. Names stay in English.
+bool french() {
+    static auto& language = option("general.interface", "language");
+    static bool const computer = computerSpeaksFrench();
+    return language.asInt() == 0 ? computer : language.asInt() == 2;
+}
+
+std::string say(std::string const& english) { return french() ? std::string(inFrench(english)) : english; }
+
+std::string describe(Feature const& f) {
+    auto const text = french() ? frenchDescription(f.id) : std::string_view{};
+    return text.empty() ? f.description : std::string(text);
+}
+
 // --- features --------------------------------------------------------------------
 
 void tooltip(Feature const& f) {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(px(8), px(6)));
     if (ImGui::BeginTooltip()) {
         ImGui::PushTextWrapPos(px(280));
-        ImGui::TextUnformatted(f.description.c_str());
+        ImGui::TextUnformatted(describe(f).c_str());
         if (f.id.starts_with("safety.")) {
             auto& app = App::get();
             bool const cheating = registry().anyCheatActive() || app.safety.tainted();
-            ImGui::TextDisabled(!cheating                        ? "Right now: clean"
-                                    : app.cheatedRunsAreBlocked() ? "Right now: cheating, not saving"
-                                                                  : "Right now: cheating, saving on");
+            ImGui::TextDisabled("%s", say(!cheating                       ? "Right now: clean"
+                                          : app.cheatedRunsAreBlocked() ? "Right now: cheating, not saving"
+                                                                        : "Right now: cheating, saving on").c_str());
         }
         ImGui::PopTextWrapPos();
-        if (f.blocked) ImGui::TextDisabled("Blocked by your ruleset or Disable Cheats");
-        if (f.key) ImGui::TextDisabled("Key: %s", keyName(f.key).c_str());
+        if (f.blocked) ImGui::TextDisabled("%s", say("Blocked by your ruleset or Disable Cheats").c_str());
+        if (f.key) ImGui::TextDisabled("%s", (say("Key: ") + keyName(f.key)).c_str());
         ImGui::EndTooltip();
     }
     ImGui::PopStyleVar();
@@ -463,7 +480,7 @@ void missingCell(std::string const& label, std::string const& note, bool centere
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(px(8), px(6)));
     if (ImGui::BeginTooltip()) {
         ImGui::PushTextWrapPos(px(280));
-        ImGui::TextDisabled("%s", note.c_str());
+        ImGui::TextDisabled("%s", say(note).c_str());
         ImGui::PopTextWrapPos();
         ImGui::EndTooltip();
     }

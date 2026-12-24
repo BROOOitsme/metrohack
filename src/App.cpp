@@ -9,6 +9,8 @@ using namespace geode::prelude;
 
 namespace metro {
 
+bool computerSpeaksFrench() { return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_FRENCH; }
+
 App& App::get() {
     static App instance;
     return instance;

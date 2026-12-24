@@ -54,7 +54,7 @@ std::vector<MenuTab> build() {
 
     tab("MetroHack", 0, {
         {widget(Kind::Search), item("general.interface/auto_select")},
-        missing("Language: en-GB", "MetroHack is only in English so far."),
+        item("general.interface/language"),
         group("Theme", {"general.interface/theme", "general.interface/accent"}),
         group("Rulesets", {"safety.ruleset"}),
         group("Settings", {"general.menu", "utility.icons"}, true),
