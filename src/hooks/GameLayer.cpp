@@ -4,6 +4,7 @@
 #include "ReplayBot.hpp"
 
 #include <Geode/Geode.hpp>
+#include <Geode/modify/CCDrawNode.hpp>
 #include <Geode/modify/CCScheduler.hpp>
 #include <Geode/modify/EffectGameObject.hpp>
 #include <Geode/modify/ArtTriggerGameObject.hpp>
@@ -28,7 +29,39 @@ using namespace metro;
 
 namespace {
 float g_flipSeconds = -1; ///< set while a mirror portal starts its flip
+float g_hitboxLine = 0;    ///< how thick the game's hitbox lines get while it draws them, 0 for as they are
+
+/// The game draws these lines, so they are made thicker on their way in. One of these
+/// functions may use another, and only the first may change anything.
+struct Thicker {
+    float const line = std::exchange(g_hitboxLine, 0.f);
+    ~Thicker() { g_hitboxLine = line; }
+    void set(float& width, BorderAlignment& alignment) const {
+        if (line <= 0 || width <= 0) return;
+        width = line;
+        alignment = BorderAlignment::Center; // half on each side, so the edge stays where it is
+    }
+};
 }
+
+class $modify(CCDrawNode) {
+    bool drawPolygon(CCPoint* points, unsigned int count, ccColor4F const& fill, float width, ccColor4F const& color, BorderAlignment alignment) {
+        Thicker const thicker;
+        thicker.set(width, alignment);
+        return CCDrawNode::drawPolygon(points, count, fill, width, color, alignment);
+    }
+    bool drawCircle(CCPoint const& at, float radius, ccColor4F const& fill, float width, ccColor4F const& color, unsigned int parts) {
+        Thicker const thicker;
+        BorderAlignment unused{};
+        thicker.set(width, unused);
+        return CCDrawNode::drawCircle(at, radius, fill, width, color, parts);
+    }
+    bool drawRect(CCRect const& rect, ccColor4F const& fill, float width, ccColor4F const& color, BorderAlignment alignment) {
+        Thicker const thicker;
+        thicker.set(width, alignment);
+        return CCDrawNode::drawRect(rect, fill, width, color, alignment);
+    }
+};
 
 class $modify(GJGameState) {
     void tweenValue(float from, float to, int action, float duration, int easing, float rate, int uniqueID, int controlID) {
@@ -100,35 +133,53 @@ class $modify(GJBaseGameLayer) {
     }
 
     void updateDebugDraw() {
-        GJBaseGameLayer::updateDebugDraw();
         static auto& always = feature("level.hitboxes");
         static auto& onDeath = feature("level.hitboxes_on_death");
         static auto& colors = feature("level.hitbox_colors");
         bool const wanted = always.active() || (onDeath.active() && m_player1 && m_player1->m_isDead);
         bool const ours = wanted && isPlaying() && m_debugDrawNode && m_debugDrawNode->m_pBuffer;
-        if (ours) removePlayers(m_debugDrawNode);
-        if (colors.active()) {
+        g_hitboxLine = ours ? hitboxLine() : 0;
+        GJBaseGameLayer::updateDebugDraw();
+        g_hitboxLine = 0;
+        if (ours) {
+            removePlayers(m_debugDrawNode);
+            // Not mixed with the level behind them, which would wash them out.
+            for (auto* node : {m_debugDrawNode, m_debugDrawNode2}) {
+                if (node) node->setBlendFunc({GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA});
+            }
+        }
+        if (ours || colors.active()) {
             recolor(m_debugDrawNode);
             recolor(m_debugDrawNode2);
         }
         if (ours) drawPlayers();
     }
 
+    /// The same thickness on the screen however far the camera is.
+    float hitboxLine() {
+        static auto& width = option("level.hitboxes", "width");
+        float const zoom = m_objectLayer ? std::abs(m_objectLayer->getScale()) : 1.f;
+        return width.asFloat() / (zoom > 0 ? zoom : 1.f);
+    }
+
+    static Color hitboxColor(Option const& chosen) {
+        static auto& own = feature("level.hitbox_colors");
+        return std::get<Color>(own.active() ? chosen.value : chosen.fallback);
+    }
+
     /// The game draws one box that turns with the icon, which is not what it checks. These are:
     /// the square for spikes and most objects, the circle for saws and slopes, and the small
     /// square in the middle, which must not touch a block.
     void drawPlayers() {
-        static auto& colors = feature("level.hitbox_colors");
-        static auto& solid = option("level.hitbox_colors", "solid");
-        static auto& player = option("level.hitbox_colors", "player");
-        auto pick = [](Option& own, ccColor4F usual) {
-            auto const c = own.asColor();
-            return colors.active() ? ccColor4F{c.r, c.g, c.b, c.a} : usual;
+        auto pick = [](Option const& chosen) {
+            auto const c = hitboxColor(chosen);
+            return ccColor4F{c.r, c.g, c.b, c.a};
         };
-        auto const outer = pick(player, {1, 0, 0, 1}), inner = pick(solid, {0, 0, 1, 1});
+        static auto& player = option("level.hitbox_colors", "player");
+        static auto& solid = option("level.hitbox_colors", "solid");
+        auto const outer = pick(player), inner = pick(solid);
         ccColor4F const empty{0, 0, 0, 0};
-        float const zoom = m_objectLayer ? std::abs(m_objectLayer->getScale()) : 1.f;
-        float const line = zoom > 0 ? 0.5f / zoom : 0.5f; // as thick as the game's lines
+        float const line = hitboxLine();
         auto* node = m_debugDrawNode;
         for (auto* p : {m_player1, m_gameState.m_isDualMode ? m_player2 : nullptr}) {
             if (!p) continue;
@@ -154,13 +205,14 @@ class $modify(GJBaseGameLayer) {
     /// The game draws solids blue, hazards red, the player yellow and the rest green.
     static void recolor(CCDrawNode* node) {
         if (!node || !node->m_pBuffer) return;
-        static auto& solid = option("level.hitbox_colors", "solid");
-        static auto& hazard = option("level.hitbox_colors", "hazard");
-        static auto& player = option("level.hitbox_colors", "player");
-        static auto& other = option("level.hitbox_colors", "other");
+        static auto& solids = option("level.hitbox_colors", "solid");
+        static auto& hazards = option("level.hitbox_colors", "hazard");
+        static auto& players = option("level.hitbox_colors", "player");
+        static auto& others = option("level.hitbox_colors", "other");
+        auto const solid = hitboxColor(solids), hazard = hitboxColor(hazards), player = hitboxColor(players), other = hitboxColor(others);
         for (int i = 0; i < node->m_nBufferCount; ++i) {
             auto& c = node->m_pBuffer[i].colors;
-            auto const& to = (c.b > c.r && c.b > c.g ? solid : c.r > 127 && c.g > 127 ? player : c.r > c.g ? hazard : other).asColor();
+            auto const& to = (c.b > c.r && c.b > c.g ? solid : c.r > 127 && c.g > 127 ? player : c.r > c.g ? hazard : other);
             auto part = [](float v) { return static_cast<GLubyte>(v * 255 + 0.5f); };
             c = {part(to.r), part(to.g), part(to.b), static_cast<GLubyte>(c.a * to.a)}; // fills stay see-through
         }

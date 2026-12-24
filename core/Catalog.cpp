@@ -273,6 +273,10 @@ void registerCatalog(Registry& r) {
     toggle("cosmetic.player_on_top", "Player on Top", Safe, "Draws you in front of every object.");
     toggle("cosmetic.random_icons", "Icon Randomiser", Safe, "A new look for every attempt. Your own icons stay chosen.",
            {flag("icons", "Icons", true), flag("colors", "Colours", true)});
+    toggle("cosmetic.mode_icons", "Icons per Gamemode", Safe,
+           "Another icon and other colours for each gamemode and player. Choose them with the button in the pause menu.",
+           {flag("vanilla_bar", "Vanilla Progress Bar", false)})
+        .enabled = true; // changes nothing until something is chosen
     toggle("cosmetic.wave_on_death", "Wave Trail on Death", Safe, "The wave trail stays when you die.");
     toggle("cosmetic.coin_shower", "Coin Shower", Safe, "Coins burst out of each coin you collect. Only for show.",
            {integer("amount", "Coins", 12, 1, 50)});
@@ -318,13 +322,14 @@ void registerCatalog(Registry& r) {
     toggle("level.pause_zoom", "Pause Zoom", Safe, "While paused, zoom into the level with the mouse wheel.",
            {number("max", "Closest zoom", 6, 2, 20)});
     toggle("level.jump_hack", "Jump Hack", Cheat, "Jump again in mid-air.");
-    toggle("level.hitboxes", "Show Hitboxes", Cheat, "Draws hitboxes while you play. Yours are the red square for spikes, the circle for saws, and the small blue square that must not touch a block.");
+    toggle("level.hitboxes", "Show Hitboxes", Cheat, "Draws hitboxes while you play. Yours are the red square for spikes, the circle for saws, and the small blue square that must not touch a block.",
+           {number("width", "Line thickness", 1.25, 0.25, 4.0)});
     toggle("level.hitboxes_on_death", "Show Hitboxes on Death", Safe, "Draws hitboxes only after you die.");
     toggle("level.hitbox_trail", "Show Hitboxes Trail", Safe,
            "Adds the player's past hitboxes to Show Hitboxes and Show Hitboxes on Death. Does nothing without one of them.");
     toggle("level.hitbox_colors", "Hitbox Colours", Safe, "Your own colours for every hitbox drawing.",
-           {color("solid", "Solid", {0.f, 0.f, 1.f, 1.f}), color("hazard", "Hazard", {1.f, 0.f, 0.f, 1.f}),
-            color("player", "Player", {1.f, 0.f, 0.f, 1.f}), color("other", "Other", {0.f, 1.f, 0.f, 1.f})});
+           {color("solid", "Solid", {0.f, 0.4f, 1.f, 1.f}), color("hazard", "Hazard", {1.f, 0.f, 0.15f, 1.f}),
+            color("player", "Player", {1.f, 0.f, 0.15f, 1.f}), color("other", "Other", {0.f, 1.f, 0.25f, 1.f})});
     toggle("level.triggers", "Show Triggers", Cheat,
            "Shows the level's triggers with their editor icons. A line marks the ones you set off by passing.",
            {number("opacity", "Opacity", 0.7, 0.1, 1.0)});

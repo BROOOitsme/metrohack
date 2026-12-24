@@ -11,6 +11,7 @@ add_library(metro-core STATIC
     core/Catalog.cpp
     core/French.cpp
     core/Layout.cpp
+    core/Looks.cpp
     core/MenuLayout.cpp
     core/Backrooms.cpp
     core/Replay.cpp

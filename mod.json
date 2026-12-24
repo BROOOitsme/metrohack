@@ -16,7 +16,12 @@
 			"resources/THIRD-PARTY.txt",
 			"resources/jumpscare.png",
 			"resources/jumpscare.ogg",
-			"resources/hum.ogg"
+			"resources/hum.ogg",
+			"resources/button-death.png",
+			"resources/button-particles.png",
+			"resources/button-ghost.png",
+			"resources/button-player.png",
+			"resources/button-icons.png"
 		]
 	}
 }

@@ -2,6 +2,7 @@
 #include "core/Backrooms.hpp"
 #include "core/FrameLock.hpp"
 #include "core/French.hpp"
+#include "core/Looks.hpp"
 #include "core/MenuLayout.hpp"
 #include "core/Scatter.hpp"
 #include "core/Feature.hpp"
@@ -246,6 +247,43 @@ static void layout() {
     l.reset();
     l.arrange(200, 4);
     CHECK(l.tabs[0].x == 4 && l.tabs[1].y == 28);
+}
+
+static void iconLooks() {
+    using namespace looks;
+    std::set<int> colours;
+    std::set<std::pair<int, int>> places;
+    for (auto const& s : swatches()) {
+        colours.insert(s.index), places.insert({s.column, s.row});
+        CHECK(s.column >= 0 && s.column < 16 && s.row >= 0 && s.row < 8);
+    }
+    CHECK(swatches().size() == 107 && colours.size() == 107 && places.size() == 107); // every colour once
+    CHECK(*colours.begin() == 0 && *colours.rbegin() == 106);
+
+    CHECK((fromHue(0) == Rgb{255, 0, 0}) && (fromHue(1.0 / 3) == Rgb{0, 255, 0}) && (fromHue(2.0 / 3) == Rgb{0, 0, 255}));
+    CHECK((fromHue(1) == Rgb{255, 0, 0}) && (fromHue(-1.0 / 3) == Rgb{0, 0, 255}) && (fromHue(0.2, 0) == Rgb{}));
+    Paint p;
+    CHECK(!p.moves());
+    p.kind = Paint::Kind::Rainbow, p.seconds = 3;
+    CHECK(p.moves() && shade(p, 0) == (Rgb{255, 0, 0}) && shade(p, 1) == (Rgb{0, 255, 0}) && shade(p, 3) == shade(p, 0));
+    p.seconds = 0; // a broken file must not divide by zero
+    CHECK(shade(p, 0.25) == (Rgb{0, 255, 255}));
+    p.colors = {Rgb{0, 0, 0}, Rgb{200, 100, 50}, Rgb{0, 0, 200}};
+    p.kind = Paint::Kind::Fade2, p.seconds = 4;
+    CHECK(shade(p, 0) == p.colors[0] && shade(p, 1) == (Rgb{100, 50, 25}) && shade(p, 2) == p.colors[1]);
+    CHECK(shade(p, 3) == shade(p, 1)); // and back again
+    p.kind = Paint::Kind::Fade3, p.seconds = 6;
+    CHECK(shade(p, 2) == p.colors[1] && shade(p, 4) == p.colors[2] && shade(p, 5) == (Rgb{0, 0, 100}));
+    p.kind = Paint::Kind::Custom;
+    CHECK(!p.moves() && shade(p, 9) == p.colors[0]);
+
+    Looks l;
+    l.players[0].trail = 1, l.players[1].trail = 2;
+    CHECK(l.of(0).trail == 1 && l.of(1).trail == 1 && l.swaps(1) && !l.swaps(0));
+    l.swapped = false;
+    CHECK(!l.swaps(1));
+    l.linked = false, l.swapped = true;
+    CHECK(l.of(1).trail == 2 && !l.swaps(1));
 }
 
 static void replay() {
@@ -526,6 +564,7 @@ int main() {
     safety();
     stats();
     layout();
+    iconLooks();
     replay();
     sourceMatchesCatalog();
     std::cout << g_checks << " checks, " << g_failed << " failed\n";

@@ -102,7 +102,7 @@ std::vector<MenuTab> build() {
         item("cosmetic.percentage"), item("cosmetic.ball_rotation"), missing("Classic Particles", OldLook), item("cosmetic.classic_pulse"),
         missing("Classic Wave Trail", OldLook), item("cosmetic.coin_shower"), item("cosmetic.force_ghost"),
         item("cosmetic.frozen_animations"), item("cosmetic.hide_pause_button"), item("interface.hide_pause"),
-        item("cosmetic.hide_player"), item("cosmetic.random_icons"), item("cosmetic.no_camera"), item("cosmetic.no_zoom"),
+        item("cosmetic.hide_player"), item("cosmetic.random_icons"), more("cosmetic.mode_icons"), item("cosmetic.no_camera"), item("cosmetic.no_zoom"),
         item("cosmetic.no_circles"), item("cosmetic.no_dash_fire"), item("cosmetic.no_death_effect"),
         item("cosmetic.no_text_flip"), item("cosmetic.no_end_shake"), item("cosmetic.no_ghost_trail"),
         item("cosmetic.no_glow"), item("cosmetic.no_mirror"), item("cosmetic.no_new_best"), item("cosmetic.no_orb_ring"),

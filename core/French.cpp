@@ -119,6 +119,7 @@ std::string_view frenchDescription(std::string_view id) {
         {"cosmetic.force_ghost", "Laisse des images fantômes derrière toi dans tous les niveaux."},
         {"cosmetic.player_on_top", "Te dessine devant tous les objets."},
         {"cosmetic.random_icons", "Un nouveau look à chaque tentative. Tes propres icônes restent choisies."},
+        {"cosmetic.mode_icons", "Une icône et des couleurs différentes pour chaque mode de jeu et chaque joueur. Choisis-les avec le bouton du menu pause."},
         {"cosmetic.wave_on_death", "La traînée de la wave reste quand tu meurs."},
         {"cosmetic.coin_shower", "Des pièces jaillissent de chaque pièce que tu ramasses. Juste pour le spectacle."},
         {"cosmetic.no_spider_dash", "Cache la traînée de téléportation de l'araignée."},

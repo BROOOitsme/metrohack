@@ -1,4 +1,5 @@
 #include "App.hpp"
+#include "IconLooks.hpp"
 #include "RandomLook.hpp"
 
 #include <Geode/modify/PlayerObject.hpp>
@@ -18,11 +19,13 @@ std::mt19937& dice() {
     return generator;
 }
 
-int swap(PlayerObject* player, IconType type, int chosen) {
-    auto* play = PlayLayer::get();
-    if (!randomLook::active || !play || chosen <= 0 || (player != play->m_player1 && player != play->m_player2)) return chosen;
-    int const icon = g_icons[static_cast<size_t>(type)];
-    return icon > 0 ? icon : chosen;
+int swap(PlayerObject* player, looks::Mode mode, int chosen) {
+    int const index = looks::playerIndex(player);
+    if (chosen <= 0 || index < 0) return chosen;
+    if (randomLook::active && PlayLayer::get()) {
+        if (int const icon = g_icons[static_cast<size_t>(looks::iconType(mode))]; icon > 0) return icon;
+    }
+    return looks::active() ? looks::chosenIcon(index, mode) : chosen;
 }
 
 } // namespace
@@ -49,7 +52,8 @@ void apply(PlayerObject* player) {
     if (player->m_isSwing) return player->updatePlayerSwingFrame(manager->getPlayerSwing());
     if (player->m_isRobot || player->m_isSpider) return; // built from parts; these keep your own
     player->updatePlayerFrame(manager->getPlayerFrame());
-    if (player->m_isShip) player->updatePlayerShipFrame(manager->getPlayerShip());
+    if (player->m_isShip && player->m_isPlatformer) player->updatePlayerJetpackFrame(manager->getPlayerJetpack());
+    else if (player->m_isShip) player->updatePlayerShipFrame(manager->getPlayerShip());
     if (player->m_isBird) player->updatePlayerBirdFrame(manager->getPlayerBird());
 }
 
@@ -57,11 +61,11 @@ void apply(PlayerObject* player) {
 
 // The game asks for your chosen icon each time you change mode.
 class $modify(PlayerObject) {
-    void updatePlayerFrame(int frame) { PlayerObject::updatePlayerFrame(swap(this, IconType::Cube, frame)); }
-    void updatePlayerShipFrame(int frame) { PlayerObject::updatePlayerShipFrame(swap(this, IconType::Ship, frame)); }
-    void updatePlayerRollFrame(int frame) { PlayerObject::updatePlayerRollFrame(swap(this, IconType::Ball, frame)); }
-    void updatePlayerBirdFrame(int frame) { PlayerObject::updatePlayerBirdFrame(swap(this, IconType::Ufo, frame)); }
-    void updatePlayerDartFrame(int frame) { PlayerObject::updatePlayerDartFrame(swap(this, IconType::Wave, frame)); }
-    void updatePlayerSwingFrame(int frame) { PlayerObject::updatePlayerSwingFrame(swap(this, IconType::Swing, frame)); }
-    void updatePlayerJetpackFrame(int frame) { PlayerObject::updatePlayerJetpackFrame(swap(this, IconType::Jetpack, frame)); }
+    void updatePlayerFrame(int frame) { PlayerObject::updatePlayerFrame(swap(this, looks::Mode::Cube, frame)); }
+    void updatePlayerShipFrame(int frame) { PlayerObject::updatePlayerShipFrame(swap(this, looks::Mode::Ship, frame)); }
+    void updatePlayerRollFrame(int frame) { PlayerObject::updatePlayerRollFrame(swap(this, looks::Mode::Ball, frame)); }
+    void updatePlayerBirdFrame(int frame) { PlayerObject::updatePlayerBirdFrame(swap(this, looks::Mode::Ufo, frame)); }
+    void updatePlayerDartFrame(int frame) { PlayerObject::updatePlayerDartFrame(swap(this, looks::Mode::Wave, frame)); }
+    void updatePlayerSwingFrame(int frame) { PlayerObject::updatePlayerSwingFrame(swap(this, looks::Mode::Swing, frame)); }
+    void updatePlayerJetpackFrame(int frame) { PlayerObject::updatePlayerJetpackFrame(swap(this, looks::Mode::Jetpack, frame)); }
 };
