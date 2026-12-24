@@ -1,0 +1,22 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091"
+	},
+	"id": "metrohack.menu",
+	"name": "MetroHack",
+	"version": "v0.1.0",
+	"developer": "MetroHack contributors",
+	"description": "A free, open-source mod menu for Geometry Dash.",
+	"resources": {
+		"files": [
+			"resources/Inter-Regular.ttf",
+			"resources/Inter-SemiBold.ttf",
+			"resources/Inter-LICENSE.txt",
+			"resources/THIRD-PARTY.txt",
+			"resources/jumpscare.png",
+			"resources/jumpscare.ogg",
+			"resources/hum.ogg"
+		]
+	}
+}

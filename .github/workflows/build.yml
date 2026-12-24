@@ -1,0 +1,28 @@
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+jobs:
+  core:
+    name: Core tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: cmake -S . -B build-tests -G Ninja -DMETROHACK_TESTS_ONLY=ON
+      - run: cmake --build build-tests
+      - run: ctest --test-dir build-tests --output-on-failure
+
+  mod:
+    name: Windows mod
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the mod
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          combine: true
