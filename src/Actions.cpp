@@ -40,6 +40,9 @@ void switchStartPos(int direction) {
     play->m_isTestMode = next != 0; // the game's own rule: StartPos runs do not save
     if (play->m_isPracticeMode) play->removeAllCheckpoints();
     play->resetLevelFromStart();
+    // The game's own StartPos switch moves the camera right away too.
+    play->updateVisibility(0);
+    play->updateCamera(0);
     // For a StartPos the game starts the song in a second step. This does nothing if the song already plays.
     if (play->m_startPosObject) play->startMusic();
 }

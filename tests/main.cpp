@@ -342,6 +342,16 @@ static void startPos() {
     CHECK(bestState(chosen, &played, level, portals, 1000) == chosen); // set up by hand: left alone
     CHECK(bestState({}, &played, level, portals, 1000) == played);
     CHECK(bestState({}, nullptr, level, portals, 1000) == stateAt(level, portals, 1000));
+
+    // The floor and ceiling belong around the portals the player came through.
+    std::vector<Portal> const gates{{100, 13}, {200, 10}, {300, 286}, {400, 47}, {500, 287}};
+    CHECK((centreAt({.mode = 1}, gates, 100) == Centre{}));
+    CHECK((centreAt({.mode = 1}, gates, 250) == Centre{0, -1}));
+    CHECK((centreAt({.mode = 4}, gates, 250) == Centre{})); // came some other way
+    CHECK((centreAt({.mode = 1, .dual = true}, gates, 350) == Centre{0, 2}));
+    CHECK((centreAt({.mode = 2, .dual = true}, gates, 450) == Centre{3, 2}));
+    CHECK((centreAt({.mode = 2, .dual = true}, gates, 600) == Centre{3, -1}));
+    CHECK((centreAt({}, {}, 600) == Centre{}));
 }
 
 static void replayFormats() {

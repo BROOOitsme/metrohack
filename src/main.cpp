@@ -1,6 +1,7 @@
 #include "App.hpp"
 #include "Backrooms.hpp"
 #include "CheatReport.hpp"
+#include "Icons.hpp"
 #include "Linked.hpp"
 #include "Screenshot.hpp"
 #include "ui/Ui.hpp"
@@ -51,8 +52,10 @@ $on_mod(Loaded) {
 $on_game(ModsLoaded) {
     cheatReport::connect();
     linked::connect();
+    icons::putBack();
 }
 
 $on_mod(DataSaved) {
     App::get().save();
+    icons::remember();
 }

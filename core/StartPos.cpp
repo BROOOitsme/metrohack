@@ -42,6 +42,22 @@ StartState stateAt(StartState state, std::vector<Portal> const& portals, float x
     return state;
 }
 
+Centre centreAt(StartState const& state, std::vector<Portal> const& portals, float x) {
+    Centre last;
+    for (int i = 0; i < static_cast<int>(portals.size()) && portals[i].x < x; ++i) {
+        switch (portals[i].objectID) {
+            case 12: case 13: case 47: case 111: case 660: case 745: case 1331: case 1933: last.mode = i; break;
+            case 286: case 287: last.dual = i; break;
+            default: break;
+        }
+    }
+    StartState reached;
+    if (last.mode >= 0) applyPortal(reached, portals[last.mode].objectID);
+    if (reached.mode != state.mode) last.mode = -1;
+    if (!state.dual || (last.dual >= 0 && portals[last.dual].objectID != 286)) last.dual = -1;
+    return last;
+}
+
 StartState bestState(StartState own, StartState const* played, StartState level, std::vector<Portal> const& portals, float x) {
     if (own != StartState{}) return own;
     return played ? *played : stateAt(level, portals, x);

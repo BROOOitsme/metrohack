@@ -2,6 +2,7 @@
 #include "core/StartPos.hpp"
 
 #include <Geode/Geode.hpp>
+#include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 
 #include <algorithm>
@@ -41,20 +42,50 @@ StartState stateOf(PlayLayer* play) {
     return s;
 }
 
+struct Passed {
+    StartState state;
+    Centre centre;
+};
 /// How the player was when passing each StartPos, until the game closes.
-std::unordered_map<std::string, StartState> played;
+std::unordered_map<std::string, Passed> played;
+
+/// The portals for the floor and ceiling while a StartPos starts. The game only knows the StartPos itself,
+/// which is rarely at the height of the portal that led there.
+struct {
+    EffectGameObject* mode = nullptr;
+    EffectGameObject* dual = nullptr;
+} around;
 
 } // namespace
+
+class $modify(GJBaseGameLayer) {
+    void setupLevelStart(LevelSettingsObject* settings) {
+        GJBaseGameLayer::setupLevelStart(settings);
+        around = {}; // practice checkpoints, loaded after this, know their own portals
+    }
+
+    void updateDualGround(PlayerObject* player, int mode, bool instant, float duration) {
+        if (around.mode) {
+            m_gameState.m_lastActivatedPortal1 = around.mode;
+            m_gameState.m_isFreeMode |= around.mode->m_cameraIsFreeMode;
+            m_gameState.m_disableCameraGridSnap |= around.mode->m_cameraDisableGridSnap;
+        }
+        if (around.dual) m_gameState.m_lastActivatedPortal2 = around.dual;
+        GJBaseGameLayer::updateDualGround(player, mode, instant, duration);
+    }
+};
 
 class $modify(SmartStartPosLayer, PlayLayer) {
     /// What a StartPos was last started with. The game's snapshot of it holds the same.
     struct Lent {
         std::optional<StartState> state;
+        Centre centre;
         bool camera = false;
         bool operator==(Lent const&) const = default;
     };
     struct Fields {
         std::vector<Portal> portals;
+        std::vector<EffectGameObject*> portalObjects; ///< the same portals in the same order
         bool scanned = false;
         std::unordered_map<int, Lent> lent; ///< by the StartPos's ID
         size_t level = 0;                   ///< tells levels, and versions of a level, apart
@@ -74,11 +105,34 @@ class $modify(SmartStartPosLayer, PlayLayer) {
             StartState ignored;
             for (auto* object : CCArrayExt<GameObject*>(m_objects)) {
                 if (object->m_isNoTouch || !applyPortal(ignored, object->m_objectID)) continue;
-                f.portals.push_back({object->getPositionX(), object->m_objectID});
+                if (auto* portal = typeinfo_cast<EffectGameObject*>(object)) f.portalObjects.push_back(portal);
             }
-            std::ranges::stable_sort(f.portals, {}, &Portal::x);
+            std::ranges::stable_sort(f.portalObjects, {}, [](EffectGameObject* o) { return o->getPositionX(); });
+            for (auto* o : f.portalObjects) f.portals.push_back({o->getPositionX(), o->m_objectID});
         }
         return f.portals;
+    }
+
+    EffectGameObject* portalAt(int index) {
+        return index < 0 ? nullptr : m_fields->portalObjects[static_cast<size_t>(index)];
+    }
+
+    /// The portals the floor and ceiling are placed around right now.
+    Centre centreNow() {
+        portals();
+        auto const& all = m_fields->portalObjects;
+        auto const indexOf = [&](GameObject* object) {
+            auto const it = std::ranges::find(all, object);
+            return object && it != all.end() ? static_cast<int>(it - all.begin()) : -1;
+        };
+        return {indexOf(m_gameState.m_lastActivatedPortal1),
+                m_gameState.m_isDualMode ? indexOf(m_gameState.m_lastActivatedPortal2) : -1};
+    }
+
+    /// A portal so far away that the StartPos would be outside its floor and ceiling is not the one that led there.
+    bool reaches(EffectGameObject* portal, float y) {
+        float const half = getGroundHeightForMode(static_cast<int>(portal->m_objectType)) / 2;
+        return portal->m_cameraIsFreeMode || std::abs(y - std::max(portal->getPositionY(), 90 + half)) <= half + 30;
     }
 
     std::string keyOf(StartPosObject* object) {
@@ -101,7 +155,7 @@ class $modify(SmartStartPosLayer, PlayLayer) {
             if (spot.x <= before || spot.x > at.x) continue;
             // Noclip can carry the player past portals, so there only a close pass counts.
             if (noclip.active() && std::abs(spot.y - at.y) > 90) continue;
-            played[keyOf(object)] = stateOf(this);
+            played[keyOf(object)] = {stateOf(this), centreNow()};
         }
     }
 
@@ -124,7 +178,15 @@ class $modify(SmartStartPosLayer, PlayLayer) {
         if (smart.active() && m_levelSettings && !m_isPlatformer) {
             auto const known = played.find(keyOf(m_startPosObject));
             auto const* seen = known == played.end() ? nullptr : &known->second;
-            now.state = bestState(own, seen, read(m_levelSettings), portals(), m_startPosObject->getPositionX());
+            auto const spot = m_startPosObject->getPosition();
+            now.state = bestState(own, seen ? &seen->state : nullptr, read(m_levelSettings), portals(), spot.x);
+            if (seen && seen->state.mode == now.state->mode && seen->state.dual == now.state->dual) {
+                now.centre = seen->centre;
+            } else {
+                now.centre = centreAt(*now.state, portals(), spot.x);
+                if (auto* portal = portalAt(now.centre.mode); portal && !reaches(portal, spot.y)) now.centre.mode = -1;
+                if (auto* portal = portalAt(now.centre.dual); portal && !reaches(portal, spot.y)) now.centre.dual = -1;
+            }
             f.sure |= seen != nullptr;
         }
         int const id = m_startPosObject->m_uniqueID;
@@ -138,7 +200,9 @@ class $modify(SmartStartPosLayer, PlayLayer) {
         // Only lent to the game while it restarts, so the StartPos keeps its own settings.
         if (now.state) write(settings, *now.state);
         if (now.camera) settings->m_resetCamera = true;
+        around = {portalAt(now.centre.mode), portalAt(now.centre.dual)};
         PlayLayer::resetLevel();
+        around = {};
         write(settings, own);
         settings->m_resetCamera = ownCamera;
         f.lastX = m_player1->getPositionX();
