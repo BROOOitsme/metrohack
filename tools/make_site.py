@@ -32,7 +32,7 @@ STRING = r'"((?:[^"\\]|\\.)*)"'
 
 
 def features():
-    text = (ROOT / "core" / "Catalog.cpp").read_text()
+    text = (ROOT / "core" / "Catalog.cpp").read_text(encoding="utf-8")
     text = text.split("return add(Kind::Action", 1)[1]
     entry = re.compile(
         r'\b(?:toggle|action|add)\(\s*(?:Kind::(\w+),\s*)?' + STRING + r',\s*' + STRING
@@ -80,7 +80,7 @@ def main():
 
     found = features()
     values = {
-        "version": json.loads((ROOT / "mod.json").read_text())["version"].lstrip("v"),
+        "version": json.loads((ROOT / "mod.json").read_text(encoding="utf-8"))["version"].lstrip("v"),
         "count": str(len(found)),
         "menu": menu(found),
     }
@@ -91,14 +91,14 @@ def main():
             values[key + "_size"] = f"{len(data) / 1e6:.1f} MB"
             if key == "mod":  # what the installer and the mod's own update check read
                 newest = {"version": values["version"], "sha256": hashlib.sha256(data).hexdigest()}
-                (OUT / "version.json").write_text(json.dumps(newest) + "\n")
+                (OUT / "version.json").write_text(json.dumps(newest) + "\n", encoding="utf-8", newline="\n")
         elif args.draft:
             values[key + "_size"] = "not built yet"
         else:
             sys.exit(f"{path} is missing: build it first, or pass --draft")
 
     page = OUT / "index.html"
-    text = page.read_text()
+    text = page.read_text(encoding="utf-8")
     for key, value in values.items():
         text = text.replace("{{" + key + "}}", value)
     for name in ("style.css", "site.js"):  # so browsers never mix a new page with an old file
@@ -106,7 +106,7 @@ def main():
         text = text.replace(f'"{name}"', f'"{name}?{mark}"')
     if left := re.findall(r"\{\{\w+\}\}", text):
         sys.exit(f"nothing to put in {left}")
-    page.write_text(text)
+    page.write_text(text, encoding="utf-8", newline="\n")
     print(f"{OUT}: {len(found)} features, version {values['version']}")
 
 

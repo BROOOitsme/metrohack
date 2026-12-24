@@ -8,6 +8,7 @@
 #include <Geode/modify/GameManager.hpp>
 #include <Geode/modify/GameStatsManager.hpp>
 #include <Geode/modify/LevelTools.hpp>
+#include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 
 #include <algorithm>
@@ -267,6 +268,7 @@ class $modify(MetroPlayLayer, PlayLayer) {
 
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
+        if (applyPracticeMusic() && m_isPracticeMode) switchPracticeSong();
         auto& app = App::get();
         app.safety.observe(registry().anyCheatActive());
         app.session.completing = std::max(0.f, app.session.completing - dt);
@@ -311,9 +313,11 @@ class $modify(MetroPlayLayer, PlayLayer) {
         GameToolbox::fast_srand(m_randomSeed);
     }
 
-    void applyPracticeMusic() {
+    /// True if this changed which song practice mode plays.
+    bool applyPracticeMusic() {
         static auto& music = feature("level.practice_music");
         auto& original = m_fields->gamePracticeMusic;
+        bool const before = m_practiceMusicSync;
         if (music.active()) {
             if (!original) original = m_practiceMusicSync;
             m_practiceMusicSync = true;
@@ -321,6 +325,16 @@ class $modify(MetroPlayLayer, PlayLayer) {
             m_practiceMusicSync = *original;
             original.reset();
         }
+        return m_practiceMusicSync != before;
+    }
+
+    /// The game only picks the song on entering practice mode, so a switch during it has to start the other one.
+    void switchPracticeSong() {
+        if (!m_practiceMusicSync) return playPracticeMusic();
+        // Only the song: a StartPos that was used before would make the game skip this.
+        auto* startPos = std::exchange(m_startPosObject, nullptr);
+        startMusic();
+        m_startPosObject = startPos;
     }
 
     /// The game sets the direction once, as the level opens.
@@ -507,6 +521,14 @@ class $modify(MetroPlayLayer, PlayLayer) {
             m_fields->hidPracticeButtons = practice.active();
             m_uiLayer->m_checkpointMenu->setVisible(!practice.active() && m_isPracticeMode);
         }
+    }
+};
+
+class $modify(PauseLayer) {
+    /// This button enters practice mode without calling togglePracticeMode.
+    void onPracticeMode(CCObject* sender) {
+        if (auto* play = PlayLayer::get()) static_cast<MetroPlayLayer*>(play)->applyPracticeMusic();
+        PauseLayer::onPracticeMode(sender);
     }
 };
 

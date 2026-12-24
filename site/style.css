@@ -38,6 +38,9 @@ code { font: 400 .92em ui-monospace, "Cascadia Mono", Consolas, monospace; overf
 .faq-button:hover { background: #1c222e; }
 .pitch { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem); display: grid; gap: 1.5rem; justify-items: start; align-self: center; }
 .pitch h1 { font-size: clamp(3.2rem, 9.5vw, 7rem); letter-spacing: -.055em; line-height: .92; }
+/* The logo is the title's M. Its points reach a little below the line. */
+.pitch h1 { white-space: nowrap; }
+.pitch h1 svg { height: .83em; vertical-align: -.05em; margin-right: .05em; }
 .pitch > p { font-size: 1.3rem; line-height: 1.45; max-width: 32ch; }
 .pitch .fine { font-size: 1rem; max-width: 46ch; }
 .pitch .fine a { color: inherit; }
