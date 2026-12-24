@@ -13,7 +13,7 @@ levels, replay conversion, copying, verifying and editing levels, shops and lock
 music from memory, and the AutoDeafen+ row. The other hacks have not been checked in play yet.
 
 ## Use
-Press **Tab** to open the menu, laid out like Mega Hack's. Hover a greyed-out row to see why it cannot be used. Click a hack to switch it on. A corner
+Press **Tab** to open the menu. Hover a greyed-out row to see why it cannot be used. Click a hack to switch it on. A corner
 triangle means it has settings: click the triangle to open them. Drag a tab by its header, click the
 minus to collapse it, and use **Sort Interface** to put everything back. Start typing to search.
 
@@ -41,6 +41,20 @@ Install the [Geode CLI and SDK](https://docs.geode-sdk.org/getting-started/), th
 On Linux, `geode sdk install-linux` adds the cross-compiler files first.
 
 This code was largely AI-written. The Geode Index rejects such mods, so share the built `.geode` file directly.
+
+## Website and installer
+`site/` is the website and `installer/` the Windows installer, which has the built mod inside.
+
+```
+cmake -S installer -B build/installer -DMETROHACK_MOD=build/metrohack.menu.geode
+cmake --build build/installer
+python3 tools/make_site.py
+```
+
+This puts the finished website in `build/site`: drag that folder into Cloudflare Pages, or start the
+"Website" workflow for GitHub Pages. Once the website has an address, write it in `site/address.txt` and
+rebuild. The mod and the installer then check there for new versions; while the file is empty, neither goes online.
+To release a version, raise `version` in `mod.json`, rebuild and upload.
 
 ## Add a feature
 1. Add an entry in `core/Catalog.cpp`. If it could help beat a level, tag it `Cheat`.

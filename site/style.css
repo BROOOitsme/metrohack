@@ -1,0 +1,154 @@
+@font-face { font-family: Inter; font-weight: 400; src: url(fonts/inter-regular.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Inter; font-weight: 600; src: url(fonts/inter-semibold.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  --ink: #0b0e14;
+  --panel: #1f2226;
+  --row: #2b2f34;
+  --line: #3a4047;
+  --teal: #00a8a0;
+  --mint: #4df5e1;
+  --paper: #eef6f5;
+  --quiet: #aab6ba;
+  --gap: clamp(1.25rem, 4vw, 3.5rem);
+  --wide: 78rem;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--panel); color: var(--paper); font: 400 1.0625rem/1.6 Inter, system-ui, sans-serif; }
+h1, h2, h3 { font-weight: 600; line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); }
+h3 { font-size: 1.2rem; letter-spacing: -.015em; }
+p { margin: 0; max-width: 62ch; }
+a { color: var(--mint); text-underline-offset: .2em; }
+code { font: 400 .92em ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+.inner { max-width: var(--wide); margin-inline: auto; padding-inline: var(--gap); }
+
+/* Top: the logo's own teal, with its M in ink. */
+.top { background: linear-gradient(#4df5e1, #00a8a0); color: var(--ink); overflow: hidden; }
+.top :focus-visible { outline-color: var(--ink); }
+.top .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: end; gap: var(--gap); min-height: min(29rem, 58vh); }
+.strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem 1.75rem; padding-block: 1rem; }
+.strip a { color: inherit; font-weight: 600; text-decoration: none; padding-block: .5rem; }
+.strip a:hover { text-decoration: underline; }
+.strip .faq-button { display: inline-flex; padding: 0 1rem 0 0; gap: .8rem; line-height: 2.6; color: var(--mint); background: var(--ink); }
+.faq-button span { width: 2.6rem; text-align: center; background: var(--paper); color: var(--ink); }
+.faq-button:hover { background: #1c222e; }
+.pitch { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem); display: grid; gap: 1.5rem; justify-items: start; align-self: center; }
+.pitch h1 { font-size: clamp(3.2rem, 9.5vw, 7rem); letter-spacing: -.055em; line-height: .92; }
+.pitch > p { font-size: 1.3rem; line-height: 1.45; max-width: 32ch; }
+.pitch .fine { font-size: 1rem; max-width: 46ch; }
+.pitch .fine a { color: inherit; }
+.mark { display: block; width: 100%; max-height: min(27rem, 58vh); align-self: center; justify-self: end; margin-block: .5rem 2.5rem; }
+
+.buttons { display: flex; flex-wrap: wrap; gap: .75rem; }
+.button { display: inline-flex; flex-direction: column; padding: .85rem 1.35rem; text-decoration: none; font-weight: 600; line-height: 1.3; background: var(--ink); color: var(--mint); clip-path: polygon(0 0, 100% 0, 100% 72%, calc(100% - .9rem) 100%, 0 100%); transition: background .15s; }
+.button small { font-weight: 400; font-size: .875rem; color: var(--paper); }
+.button:hover { background: #1c222e; }
+.button.second { background: rgb(11 14 20 / .14); color: var(--ink); }
+.button.second small { color: inherit; }
+.button.second:hover { background: rgb(11 14 20 / .24); }
+
+@media (max-width: 52rem) {
+  .strip { justify-content: flex-start; }
+  .top .hero { grid-template-columns: 1fr; min-height: 0; gap: 0; }
+  .pitch { padding-block: 3rem 1rem; }
+  .mark { width: auto; height: 13rem; justify-self: start; margin-block: .5rem 2.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
+
+/* Questions, answered in place */
+.faq { background: var(--ink); padding-block: 1.75rem 2rem; }
+.faq .inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; align-items: start; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { display: flex; align-items: center; gap: .9rem; padding-block: .8rem; font-size: 1.125rem; font-weight: 600; line-height: 1.35; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: "?"; flex: none; width: 1.75rem; line-height: 1.75rem; text-align: center; background: var(--mint); color: var(--ink); }
+.faq summary:hover { color: var(--mint); }
+.faq details[open] summary { color: var(--mint); }
+.faq details p { padding: 0 0 1.1rem 2.65rem; }
+.open-source { grid-column: 1 / -1; padding-top: 1.25rem; }
+@media (max-width: 52rem) { .faq .inner { grid-template-columns: minmax(0, 1fr); } }
+
+/* The menu, as it looks in the game. */
+.menu-part { padding-block: clamp(3.5rem, 8vw, 6rem); overflow: hidden; }
+.menu-part .inner { display: grid; gap: 1rem; }
+.bar { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: center; gap: .5rem 1.25rem; margin-top: 1rem; padding-block: .75rem; background: var(--panel); }
+.bar input { width: 100%; padding: .6rem .8rem; font: inherit; color: var(--paper); background: var(--ink); border: 1px solid var(--line); border-radius: 0; }
+.bar input::placeholder { color: var(--quiet); }
+.bar p { min-height: 3.2em; display: flex; align-items: center; line-height: 1.5; max-width: 80ch; }
+.menu { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; align-items: start; min-height: 24rem; align-content: start; }
+.column { display: grid; gap: .5rem; }
+.tab { background: var(--row); font-size: .875rem; line-height: 1.3; }
+.tab summary { position: relative; list-style: none; cursor: pointer; padding: .35rem .5rem; text-align: center; font-weight: 600; background: var(--teal); color: var(--ink); }
+.tab summary::-webkit-details-marker { display: none; }
+.tab summary::before { content: ""; position: absolute; left: .55rem; top: 50%; width: .7rem; height: 2px; background: currentColor; }
+.tab:not([open]) summary::after { content: ""; position: absolute; left: calc(.9rem - 1px); top: calc(50% - .35rem + 1px); width: 2px; height: .7rem; background: currentColor; }
+.tab ul { list-style: none; margin: 0; padding: 0; max-height: 38.5rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--teal) transparent; }
+.tab button { display: block; width: 100%; padding: .28rem .5rem; font: inherit; text-align: left; color: var(--paper); background: none; border: 0; border-right: 3px solid transparent; cursor: pointer; }
+.tab button:hover { background: #3a4047; }
+.tab button:focus-visible { outline-offset: -3px; }
+.tab button[aria-pressed="true"] { color: var(--mint); border-right-color: var(--teal); background: linear-gradient(90deg, transparent 30%, rgb(0 168 160 / .35)); }
+.menu.waiting .tab { transform: translate(var(--from-x), var(--from-y)); }
+.menu .tab { transition: transform .25s ease-in-out; }
+
+@media (max-width: 68rem) { .menu { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 52rem) { .bar { grid-template-columns: 1fr; } }
+@media (max-width: 38rem) {
+  .menu { grid-template-columns: 1fr; }
+  .tab { font-size: 1rem; }
+  .tab summary, .tab button { padding-block: .6rem; }
+  .tab ul { max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) { .menu.waiting .tab { transform: none; } }
+
+.shots { padding-block: clamp(3.5rem, 8vw, 6rem); background: var(--ink); }
+.shots .inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.shots h2, .shots .big { grid-column: 1 / -1; }
+figure { margin: 0; }
+figure a { display: block; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { padding-top: .75rem; color: var(--quiet); }
+figcaption strong { color: var(--paper); font-weight: 600; }
+kbd { font: inherit; font-weight: 600; color: var(--ink); background: var(--mint); padding: .05em .45em; }
+@media (max-width: 38rem) { .shots .inner { grid-template-columns: 1fr; } }
+
+@media (max-width: 38rem) { .wide, .ask { display: none; } }
+
+/* Install */
+.install { padding-block: clamp(3.5rem, 8vw, 6rem); }
+.install .inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: stretch; }
+.install h2, .install .first, .install .more { grid-column: 1 / -1; }
+.install .first { margin-bottom: .75rem; }
+.way { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; padding: clamp(1.25rem, 3vw, 2rem); background: var(--row); }
+.way h3 { font-size: 1.5rem; }
+.way ol { margin: 0; padding-left: 1.4rem; display: grid; gap: .6rem; }
+.way li::marker { font-weight: 600; }
+.way .button { margin-top: auto; }
+.way .button.second { background: var(--mint); color: var(--ink); }
+.way .button.second:hover { background: #8bfaec; }
+.note { font-size: .95rem; line-height: 1.55; color: var(--quiet); }
+b, strong { font-weight: 600; }
+.app { background: var(--mint); color: var(--ink); }
+.app .note { color: inherit; }
+.app kbd { background: var(--ink); color: var(--mint); }
+.app :focus-visible { outline-color: var(--ink); }
+.more { border-top: 1px solid var(--line); padding-top: 1rem; }
+.more summary { cursor: pointer; font-weight: 600; }
+.more p, .more ol { margin-top: .75rem; }
+.more ol { margin-bottom: 0; padding-left: 1.4rem; display: grid; gap: .6rem; max-width: 46rem; }
+
+footer { background: var(--ink); padding-block: 2.5rem; color: var(--quiet); }
+footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; padding-right: calc(var(--gap) + 4rem); }
+footer strong { color: var(--paper); }
+
+/* The question mark: back to the answers from anywhere */
+.ask { position: fixed; place-items: center; text-decoration: none; right: 1.25rem; bottom: 1.25rem; z-index: 3; width: 3.25rem; height: 3.25rem; border: 2px solid var(--ink); background: var(--mint); color: var(--ink); font-size: 1.6rem; font-weight: 600; line-height: 1; }
+@media (min-width: 38.01rem) { .ask { display: grid; } }
+.ask:hover { background: var(--paper); }
+@media (max-width: 52rem) { .install .inner { grid-template-columns: minmax(0, 1fr); } }

@@ -2,7 +2,7 @@
 
 #include <imgui.h>
 
-// Proportions measured in a screenshot of Mega Hack v9.3.3: nine narrow columns,
+// Proportions measured in a 1440p screenshot: nine narrow columns,
 // a header and rows of equal height, hairline gaps. Colours are ours.
 namespace metro::ui::theme {
 

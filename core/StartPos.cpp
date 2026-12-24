@@ -42,4 +42,9 @@ StartState stateAt(StartState state, std::vector<Portal> const& portals, float x
     return state;
 }
 
+StartState bestState(StartState own, StartState const* played, StartState level, std::vector<Portal> const& portals, float x) {
+    if (own != StartState{}) return own;
+    return played ? *played : stateAt(level, portals, x);
+}
+
 } // namespace metro

@@ -14,6 +14,9 @@
 
 namespace metro {
 
+/// The player's inner hitbox, the one blocks kill, compared to the whole one.
+inline constexpr float InnerHitbox = 0.3f;
+
 inline double now() {
     using namespace std::chrono;
     return duration<double>(steady_clock::now().time_since_epoch()).count();

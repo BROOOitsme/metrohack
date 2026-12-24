@@ -11,6 +11,8 @@
 #include "core/LevelText.hpp"
 #include "core/StartPos.hpp"
 #include "core/Stats.hpp"
+#include "core/Version.hpp"
+#include "installer/Steam.hpp"
 
 #include <cmath>
 #include <filesystem>
@@ -336,6 +338,10 @@ static void startPos() {
     CHECK(stateAt(level, {}, 1000) == level);
     StartState s = level;
     CHECK(!applyPortal(s, 1) && s == level);
+    StartState const chosen{4, 0, false, false, false, false}, played{2, 3, false, false, true, false};
+    CHECK(bestState(chosen, &played, level, portals, 1000) == chosen); // set up by hand: left alone
+    CHECK(bestState({}, &played, level, portals, 1000) == played);
+    CHECK(bestState({}, nullptr, level, portals, 1000) == stateAt(level, portals, 1000));
 }
 
 static void replayFormats() {
@@ -454,7 +460,45 @@ void scatter() {
     }
 }
 
+/// The installer finds the game by reading Steam's files.
+static void steamFiles() {
+    using namespace metro::steam;
+    std::string const folders = R"("libraryfolders"
+{
+	"0"
+	{
+		"path"		"C:\\Program Files (x86)\\Steam"
+		"label"		""
+		"apps"
+		{
+			"322170"		"336130896"
+		}
+	}
+	"1"
+	{
+		"path"		"D:\\Jeux d'été"
+		"label"		"path"
+	}
+})";
+    CHECK((libraries(folders) == std::vector<std::string>{"C:\\Program Files (x86)\\Steam", "D:\\Jeux d'été"}));
+    CHECK(installFolder("\"AppState\" { \"appid\" \"322170\" \"installdir\" \"Geometry Dash\" }") == "Geometry Dash");
+    // Never a folder outside Steam's own, and nothing from an empty or damaged file.
+    for (char const* bad : {"", "\"installdir\"", "\"installdir\" \"Geometry Da", "\"installdir\" \"\"", "\"installdir\" \"..\"",
+                            "\"installdir\" \"..\\\\Windows\"", "\"installdir\" \"C:x\"", "\"installdir\" { \"a\" \"b\" }"})
+        CHECK(installFolder(bad).empty());
+    for (size_t cut = 0; cut < folders.size(); ++cut) CHECK(libraries(folders.substr(0, cut)).size() <= 2);
+}
+
+static void versions() {
+    for (auto [offered, current, newer] : {std::tuple{"0.1.1", "0.1.0", true}, {"v0.2.0", "0.1.9", true}, {"1.0.0", "v0.99.99", true}, {"0.10.0", "0.9.0", true},
+                                           {"0.1.0", "0.1.0", false}, {"0.1.0", "0.2.0", false}, {"", "0.1.0", false}, {"2", "0.1.0", false},
+                                           {"9.9.9-beta", "0.1.0", false}, {"9.9.9.9", "0.1.0", false}, {"9..9", "0.1.0", false}, {"99999999999.0.0", "0.1.0", false}})
+        CHECK(isNewer(offered, current) == newer);
+}
+
 int main() {
+    versions();
+    steamFiles();
     frameLock();
     unavailable();
     scatter();

@@ -40,6 +40,8 @@ void switchStartPos(int direction) {
     play->m_isTestMode = next != 0; // the game's own rule: StartPos runs do not save
     if (play->m_isPracticeMode) play->removeAllCheckpoints();
     play->resetLevelFromStart();
+    // For a StartPos the game starts the song in a second step. This does nothing if the song already plays.
+    if (play->m_startPosObject) play->startMusic();
 }
 
 /// Only this level's own numbers. Stars, orbs and coins stay, so nothing can be earned twice.

@@ -44,7 +44,7 @@ constexpr char const* BuiltIn = "Geometry Dash 2.2091 already works this way.";
 constexpr char const* Unclear = "Not in MetroHack: nobody has written down what it does.";
 constexpr char const* OldLook = "Not in MetroHack: nobody has written down what the old look was.";
 constexpr char const* NoEndScreen = "MetroHack adds nothing to the level complete screen.";
-constexpr char const* NotInGame = "This hides something that Mega Hack itself adds. MetroHack adds nothing like it.";
+constexpr char const* NotInGame = "This has nothing to hide: MetroHack does not add what it is for.";
 
 std::vector<MenuTab> build() {
     std::vector<MenuTab> tabs;
@@ -62,7 +62,7 @@ std::vector<MenuTab> build() {
         item("general.interface/animations"),
         widget(Kind::Sort),
         // Hacks that only MetroHack has.
-        group("Miscellaneous", {"bypass.load_failed", "interface.hide_end_text", "interface.hide_practice"}),
+        group("Miscellaneous", {"general.interface/updates", "bypass.load_failed", "interface.hide_end_text", "interface.hide_practice"}),
     });
     tab("Keybinds", 0, {
         widget(Kind::PickKey), widget(Kind::PickHack), widget(Kind::ViewKeys), widget(Kind::RemoveKeys),

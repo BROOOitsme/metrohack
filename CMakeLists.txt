@@ -50,4 +50,13 @@ set(IMGUI_HOOK_EARLY OFF CACHE BOOL "" FORCE)
 CPMAddPackage("gh:matcool/gd-imgui-cocos#934958c68b1f050a8976d893584fa71368c1df1f")
 
 target_link_libraries(${PROJECT_NAME} metro-core imgui-cocos)
+
+# The website's address, for update checks. Empty turns them off.
+file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/site/address.txt SITE_ADDRESS LIMIT_COUNT 1)
+set(METROHACK_SITE "${SITE_ADDRESS}" CACHE STRING "Address of the website, without a final slash")
+if (NOT METROHACK_SITE MATCHES "^(https://[a-z0-9./-]*[a-z0-9]|http://127\\.0\\.0\\.1:[0-9]+)?$")
+    message(FATAL_ERROR "The website's address must start with https:// and have no final slash: ${METROHACK_SITE}")
+endif()
+target_compile_definitions(${PROJECT_NAME} PRIVATE METROHACK_SITE="${METROHACK_SITE}")
+
 setup_geode_mod(${PROJECT_NAME})

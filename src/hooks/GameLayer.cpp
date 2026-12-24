@@ -127,13 +127,12 @@ class $modify(GJBaseGameLayer) {
         };
         auto const outer = pick(player, {1, 0, 0, 1}), inner = pick(solid, {0, 0, 1, 1});
         ccColor4F const empty{0, 0, 0, 0};
-        constexpr float InnerSize = 0.3f;
         float const zoom = m_objectLayer ? std::abs(m_objectLayer->getScale()) : 1.f;
         float const line = zoom > 0 ? 0.5f / zoom : 0.5f; // as thick as the game's lines
         auto* node = m_debugDrawNode;
         for (auto* p : {m_player1, m_gameState.m_isDualMode ? m_player2 : nullptr}) {
             if (!p) continue;
-            auto const box = p->getObjectRect(), core = p->getObjectRect(InnerSize, InnerSize);
+            auto const box = p->getObjectRect(), core = p->getObjectRect(InnerHitbox, InnerHitbox);
             node->drawRect(box, empty, line, outer, BorderAlignment::Center);
             node->drawCircle({box.getMidX(), box.getMidY()}, box.size.width / 2, empty, line, outer, 32);
             node->drawRect(core, empty, line, inner, BorderAlignment::Center);

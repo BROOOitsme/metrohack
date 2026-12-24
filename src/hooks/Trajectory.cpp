@@ -174,10 +174,13 @@ class $modify(TrajectoryLayer, PlayLayer) {
         }
         m_gameState.m_isFreeMode = freeMode;
         if (sim.ended && box.asBool()) {
-            auto const rect = ghost->getObjectRect();
-            CCPoint corners[] = {{rect.getMinX(), rect.getMinY()}, {rect.getMaxX(), rect.getMinY()},
-                                 {rect.getMaxX(), rect.getMaxY()}, {rect.getMinX(), rect.getMaxY()}};
-            f.lines->drawPolygon(corners, 4, {0, 0, 0, 0}, width.asFloat() / 2, color);
+            // Hazards hit the whole box, blocks only the small one in the middle.
+            for (float size : {1.f, InnerHitbox}) {
+                auto const rect = ghost->getObjectRect(size, size);
+                CCPoint corners[] = {{rect.getMinX(), rect.getMinY()}, {rect.getMaxX(), rect.getMinY()},
+                                     {rect.getMaxX(), rect.getMaxY()}, {rect.getMinX(), rect.getMaxY()}};
+                f.lines->drawPolygon(corners, 4, {0, 0, 0, 0}, width.asFloat() / 2, color);
+            }
         }
         g_sim = nullptr;
     }

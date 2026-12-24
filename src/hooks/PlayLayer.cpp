@@ -172,6 +172,7 @@ class $modify(MetroPlayLayer, PlayLayer) {
     // The game says no outside practice mode, and then draws nothing.
     bool shouldDrawDebugHitboxes() { return m_fields->showHitboxes || PlayLayer::shouldDrawDebugHitboxes(); }
 
+    /// Always, so that the way there is known when Show Hitboxes on Death needs it.
     bool shouldRecordHitboxTrail() {
         static auto& trail = feature("level.hitbox_trail");
         return trail.active() || PlayLayer::shouldRecordHitboxTrail();
@@ -179,7 +180,7 @@ class $modify(MetroPlayLayer, PlayLayer) {
 
     bool shouldDrawHitboxTrail() {
         static auto& trail = feature("level.hitbox_trail");
-        return trail.active() || PlayLayer::shouldDrawHitboxTrail();
+        return (trail.active() && m_fields->showHitboxes) || PlayLayer::shouldDrawHitboxTrail();
     }
 
     void destroyPlayer(PlayerObject* player, GameObject* object) {
@@ -477,12 +478,12 @@ class $modify(MetroPlayLayer, PlayLayer) {
         static auto& always = feature("level.hitboxes");
         static auto& onDeath = feature("level.hitboxes_on_death");
         bool const dead = m_player1 && m_player1->m_isDead;
-        static auto& trail = feature("level.hitbox_trail");
         m_fields->showHitboxes = always.active() || (onDeath.active() && dead);
-        bool const draw = m_fields->showHitboxes || trail.active();
+        bool const draw = m_fields->showHitboxes;
         if (!draw && !m_fields->drawing) return; // leave the game's own practice option alone
         m_fields->drawing = draw;
         toggleDebugDraw(); // shows or hides the drawings by the answers above
+        if (m_debugDrawNode2) m_debugDrawNode2->setVisible(shouldDrawHitboxTrail()); // the game leaves the last trail there
         if (draw) updateDebugDraw();
     }
 

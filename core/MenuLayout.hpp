@@ -10,7 +10,7 @@ struct Cell {
     enum class Kind {
         Item,    ///< a feature ("level.noclip") or one of its options ("level.noclip/p1")
         Group,   ///< a name of its own; clicking it opens a popup with `more`
-        Missing, ///< a Mega Hack entry MetroHack does not have; `note` says why
+        Missing, ///< an entry MetroHack does not have; `note` says why
         Search, PickKey, PickHack, ViewKeys, RemoveKeys, Sort, ///< widgets of the menu itself
     };
     Kind kind = Kind::Item;
@@ -34,7 +34,7 @@ struct MenuTab {
     std::vector<MenuRow> rows;
 };
 
-/// The whole menu: every tab, row by row, in the places Mega Hack v9.3.3 has them.
+/// The whole menu: every tab, row by row, in its place.
 std::vector<MenuTab> const& menuLayout();
 
 } // namespace metro

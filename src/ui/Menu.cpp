@@ -704,7 +704,7 @@ void drawTab(TabWindow& tab, float arrived) {
 constexpr ImVec2 Mark[] = {{0.42f, 0.5248f}, {0.84f, 0}, {0.84f, 0.8815f}, {0.6427f, 1}, {0.6427f, 0.5624f}, {0.42f, 0.8406f},
                            {0.1973f, 0.5624f}, {0.1973f, 1}, {0, 0.8815f}, {0, 0}};
 
-/// The logo and the version, see-through in the bottom corners, as large as Mega Hack's.
+/// The logo and the version, see-through in the bottom corners.
 void drawCorners(float alpha) {
     auto* draw = ImGui::GetBackgroundDrawList();
     auto const& screen = ImGui::GetIO().DisplaySize;

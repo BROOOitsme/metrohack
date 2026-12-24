@@ -1,0 +1,41 @@
+# Puts the website on GitHub Pages. Only runs when started by hand, from the Actions tab.
+# First, under Settings > Pages, choose "GitHub Actions" as the source. On a free account
+# the repository has to be public.
+name: Website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: website
+
+jobs:
+  website:
+    name: Build and publish
+    runs-on: windows-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the mod
+        id: mod
+        uses: geode-sdk/build-geode-mod@main
+      - name: Build the installer
+        shell: bash
+        run: |
+          mod=$(find "${{ steps.mod.outputs.build-output }}" -name 'metrohack.menu.geode' | head -1)
+          mkdir -p build && cp "$mod" build/metrohack.menu.geode
+          cmake -S installer -B build/installer -A x64 "-DMETROHACK_MOD=$(cygpath -m "$PWD/build/metrohack.menu.geode")"
+          cmake --build build/installer --config Release
+          python tools/make_site.py --installer build/installer/Release/MetroHack-Installer.exe
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+      - id: publish
+        uses: actions/deploy-pages@v5

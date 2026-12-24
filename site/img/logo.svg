@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img">
+  <title>MetroHack</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4DF5E1"/><stop offset="1" stop-color="#00A8A0"/></linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#1F2226"/>
+  <path d="M256.0 264.2L394.5 91.0L394.6 381.9L329.5 421.0L329.4 276.6L256.0 368.4L182.6 276.6L182.5 421.0L117.4 381.9L117.5 91.0Z" fill="url(#g)" stroke="#0B0E14" stroke-width="26" stroke-linejoin="round" paint-order="stroke"/>
+</svg>

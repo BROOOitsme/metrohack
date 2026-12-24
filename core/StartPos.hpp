@@ -26,4 +26,8 @@ bool applyPortal(StartState& state, int objectID);
 /// The state after every portal left of `x`. `portals` must be sorted by x.
 StartState stateAt(StartState start, std::vector<Portal> const& portals, float x);
 
+/// What a StartPos at `x` should start with. Settings someone chose stay: a new StartPos has the defaults.
+/// Then comes how the player really got there (`played`, may be null), and only then a guess by portals.
+StartState bestState(StartState own, StartState const* played, StartState level, std::vector<Portal> const& portals, float x);
+
 } // namespace metro

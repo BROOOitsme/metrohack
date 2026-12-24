@@ -64,7 +64,8 @@ void registerCatalog(Registry& r) {
     add(Kind::Panel, "general.interface", "Interface", Safe, "Size, speed and colour of this menu. It never grows past the window.",
         {number("scale", "Scale {}x", 1.0, 0.5, 2.0), integer("animations", "Animations {}ms", 250, 0, 1000),
          choice("theme", "Theme", {"Dark", "Black", "Light"}), color("accent", "Accent", {0.00f, 0.67f, 0.66f, 1.f}),
-         flag("auto_scale", "Auto Scale", true), flag("auto_select", "Auto-Select", false)});
+         flag("auto_scale", "Auto Scale", true), flag("auto_select", "Auto-Select", false),
+         flag("updates", "Check for updates", true)});
     add(Kind::Panel, "general.keybinds", "Keybinds", Safe, "How your keys behave.",
         {flag("not_in_editor", "Disable in Editor", true)});
 
@@ -319,7 +320,7 @@ void registerCatalog(Registry& r) {
     toggle("level.hitboxes", "Show Hitboxes", Cheat, "Draws hitboxes while you play. Yours are the red square for spikes, the circle for saws, and the small blue square that must not touch a block.");
     toggle("level.hitboxes_on_death", "Show Hitboxes on Death", Safe, "Draws hitboxes only after you die.");
     toggle("level.hitbox_trail", "Show Hitboxes Trail", Safe,
-           "Adds the player's past hitboxes to Show Hitboxes and Show Hitboxes on Death.");
+           "Adds the player's past hitboxes to Show Hitboxes and Show Hitboxes on Death. Does nothing without one of them.");
     toggle("level.hitbox_colors", "Hitbox Colours", Safe, "Your own colours for every hitbox drawing.",
            {color("solid", "Solid", {0.f, 0.f, 1.f, 1.f}), color("hazard", "Hazard", {1.f, 0.f, 0.f, 1.f}),
             color("player", "Player", {1.f, 0.f, 0.f, 1.f}), color("other", "Other", {0.f, 1.f, 0.f, 1.f})});
@@ -383,7 +384,8 @@ void registerCatalog(Registry& r) {
     action("level.startpos_next", "Next StartPos", Safe, "Moves to the StartPos after this one.",
            0x45 /* E */);
     toggle("level.smart_startpos", "Smart StartPos", Safe,
-           "Starts you with the mode, speed, size and gravity of the portals before the StartPos.");
+           "Sets the mode, speed, size and gravity for StartPoses left on their default settings: as you had them "
+           "when you last played up to there, or else by the portals before them.");
     toggle("level.checkpoint_limit", "Checkpoint Limit Bypass", Safe,
            "Keeps every checkpoint. The game drops the oldest one after 500.");
     toggle("level.auto_deafen", "Auto Deafen", Safe,

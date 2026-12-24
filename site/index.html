@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetroHack: a free mod menu for Geometry Dash</title>
+<meta name="description" content="A free, open-source mod menu for Geometry Dash 2.2091, with noclip, hitboxes, replays, a speedhack and a cheat indicator.">
+<meta name="theme-color" content="#4df5e1">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <nav class="inner strip" aria-label="Main">
+    <a href="https://github.com/BROOOitsme/metrohack"><span class="wide">Open source on </span>GitHub</a>
+    <a href="#install">Install</a>
+    <a class="faq-button" href="#faq"><span aria-hidden="true">?</span>FAQ</a>
+  </nav>
+  <div class="inner hero">
+    <div class="pitch">
+      <h1>MetroHack</h1>
+      <p>A free mod menu for Geometry Dash, with {{count}} hacks, tools and settings.</p>
+      <div class="buttons">
+        <a class="button" href="download/MetroHack-Installer.exe" download>Download the installer <small>Windows, {{installer_size}}</small></a>
+        <a class="button second" href="download/metrohack.menu.geode" download>Just the mod file <small>.geode, {{mod_size}}</small></a>
+      </div>
+      <p class="fine">Version {{version}}, for Geometry Dash 2.2091. You need the <a href="https://geode-sdk.org/install">Geode mod loader</a> first.</p>
+    </div>
+    <svg class="mark" viewBox="0 0 84 100" aria-hidden="true"><path fill="#0b0e14" d="M42 52.5 84 0v88.2L64.3 100V56.2L42 84.1 19.7 56.2V100L0 88.2V0Z"/></svg>
+  </div>
+</header>
+<main>
+<section class="faq" id="faq" aria-label="Questions and answers">
+  <div class="inner">
+    <div>
+      <details>
+        <summary>Why isn’t it on Geode?</summary>
+        <p>Geode’s official list doesn’t take mods that were largely written by AI, and this one was. You still need Geode to run it.</p>
+      </details>
+      <details>
+        <summary>Is the mod safe?</summary>
+        <p>It never reads your account or password. It only goes online to ask this website if there’s a new version, and you can switch that off in the menu. It’s open source, so anyone can check that. Only download it from here or from the GitHub page.</p>
+      </details>
+      <details>
+        <summary>Was AI used to make this?</summary>
+        <p>Yes. Most of the code was written by AI, with a person deciding what it should do and trying it in the game.</p>
+      </details>
+    </div>
+    <div>
+      <details>
+        <summary>Is this a crack of Mega Hack?</summary>
+        <p>No. It has none of Mega Hack’s code, and it doesn’t unlock or include Mega Hack. Only the menu’s layout is similar.</p>
+      </details>
+      <details>
+        <summary>Will cheats count on my levels?</summary>
+        <p>Not by default. If you use a cheat, that attempt’s progress isn’t saved. If you send records to a list, check its rules first.</p>
+      </details>
+      <details>
+        <summary>Can I see the code?</summary>
+        <p>Yes, MetroHack is open source: <a href="https://github.com/BROOOitsme/metrohack">github.com/BROOOitsme/metrohack</a></p>
+      </details>
+    </div>
+    <p class="open-source"><strong>MetroHack is open source.</strong> Read the code <a href="https://github.com/BROOOitsme/metrohack">on GitHub</a>.</p>
+  </div>
+</section>
+<section class="menu-part" id="menu">
+  <div class="inner">
+    <h2>Try the menu</h2>
+    <p>Click a hack to see what it does, or start typing to search.</p>
+    <div class="bar">
+      <input id="search" type="search" placeholder="Search" aria-label="Search the menu" autocomplete="off" spellcheck="false">
+      <p id="about" aria-live="polite">Pick anything to see what it does.</p>
+    </div>
+    <div class="menu">
+{{menu}}
+    </div>
+    <p id="nothing" hidden>Nothing in the menu matches that.</p>
+  </div>
+</section>
+<section class="shots">
+  <div class="inner">
+    <h2>In the game</h2>
+    <figure class="big">
+      <a href="img/menu.webp"><img src="img/menu.webp" width="1920" height="1080" loading="lazy" alt="The MetroHack menu open over a level: nine columns of hacks under teal title bars."></a>
+      <figcaption>Press <kbd>Tab</kbd> to open the menu.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/hitboxes.webp" width="1280" height="720" loading="lazy" alt="A cube among spikes and saws, with red outlines around everything that kills you.">
+      <figcaption><strong>Show Hitboxes</strong> outlines what really kills you.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/trajectory.webp" width="1280" height="720" loading="lazy" alt="A green and a red curve from the cube, each ending in its hitbox where it would hit a spike.">
+      <figcaption><strong>Show Trajectory</strong> draws where you’ll go, and the hitbox where you’d die.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="install" id="install">
+  <div class="inner">
+    <h2>Install it</h2>
+    <p class="first">Both ways need <a href="https://geode-sdk.org/install">Geode</a>, the free mod loader. Install it, open Geometry Dash once, then close the game.</p>
+    <div class="way app">
+      <h3>With the app</h3>
+      <ol>
+        <li>Download the installer and open it.</li>
+        <li>It finds your Geometry Dash folder. If it can’t, choose the folder yourself.</li>
+        <li>Click Install, start the game and press <kbd>Tab</kbd>.</li>
+      </ol>
+      <p>To update MetroHack later, just open the app again.</p>
+      <a class="button" href="download/MetroHack-Installer.exe" download>Download the installer <small>Windows, {{installer_size}}</small></a>
+      <p class="note">Windows may show “Windows protected your PC”, because the app isn’t signed. Choose <b>More info</b>, then <b>Run anyway</b>, or install by hand instead.</p>
+    </div>
+    <div class="way">
+      <h3>By hand</h3>
+      <ol>
+        <li>Download the mod file.</li>
+        <li>In Steam, right-click Geometry Dash and choose <b>Manage</b>, then <b>Browse local files</b>.</li>
+        <li>Open the <code>geode</code> folder, then <code>mods</code>.</li>
+        <li>Put <code>metrohack.menu.geode</code> in there. Don’t unzip it.</li>
+        <li>Start the game and press <kbd>Tab</kbd>.</li>
+      </ol>
+      <a class="button second" href="download/metrohack.menu.geode" download>Download the mod file <small>.geode, {{mod_size}}</small></a>
+      <p class="note">To update, replace the file with the new one. To remove MetroHack, delete it.</p>
+    </div>
+    <details class="more">
+      <summary>macOS</summary>
+      <p>MetroHack needs the Windows version of Geometry Dash, which runs on a Mac through Wine. <a href="https://www.codeweavers.com/crossover">CrossOver</a> is a Wine app for macOS. It costs money, but has a free trial.</p>
+      <ol>
+        <li>In CrossOver, install <b>Steam</b> into a new bottle. Open that Steam, sign in and install Geometry Dash.</li>
+        <li>Download <a href="https://geode-sdk.org/install">Geode</a> for <b>Windows</b> and install it into the same bottle.</li>
+        <li>Select the bottle and open <b>Wine Configuration</b>. Under <b>Libraries</b>, type <code>xinput1_4</code>, then click <b>Add</b> and <b>OK</b>.</li>
+        <li>Open Geometry Dash once from that Steam, then close it.</li>
+        <li>Download the MetroHack installer, open it in the same bottle and click Install.</li>
+        <li>Start the game from that Steam and press <kbd>Tab</kbd>.</li>
+      </ol>
+      <p class="note">MetroHack hasn’t been tested on a Mac yet. It can’t be loaded by the Mac version of Geometry Dash.</p>
+    </details>
+    <details class="more">
+      <summary>Linux</summary>
+      <p>Install by hand, with the same steps. Geode also needs this in Steam, under the game’s <b>Properties</b>, <b>Launch options</b>:</p>
+      <p><code>WINEDLLOVERRIDES="xinput1_4=n,b" %command%</code></p>
+    </details>
+    <details class="more">
+      <summary>BSD</summary>
+      <p>💀</p>
+    </details>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="inner">
+    <p><strong>MetroHack is open source.</strong> Anyone can read the code <a href="https://github.com/BROOOitsme/metrohack">on GitHub</a>.</p>
+    <p>Not affiliated with RobTop Games, Geode or Mega Hack.</p>
+  </div>
+</footer>
+
+<a class="ask" href="#faq" aria-label="Questions and answers">?</a>
+<script src="site.js"></script>
+</body>
+</html>
