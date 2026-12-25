@@ -157,7 +157,10 @@ class $modify(GJBaseGameLayer) {
 
     /// The same thickness on the screen however far the camera is.
     float hitboxLine() {
-        static auto& width = option("level.hitboxes", "width");
+        static auto& always = feature("level.hitboxes");
+        static auto& whilePlaying = option("level.hitboxes", "width");
+        static auto& afterDeath = option("level.hitboxes_on_death", "width");
+        auto const& width = always.active() ? whilePlaying : afterDeath;
         float const zoom = m_objectLayer ? std::abs(m_objectLayer->getScale()) : 1.f;
         return width.asFloat() / (zoom > 0 ? zoom : 1.f);
     }

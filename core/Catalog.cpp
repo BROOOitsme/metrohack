@@ -324,7 +324,8 @@ void registerCatalog(Registry& r) {
     toggle("level.jump_hack", "Jump Hack", Cheat, "Jump again in mid-air.");
     toggle("level.hitboxes", "Show Hitboxes", Cheat, "Draws hitboxes while you play. Yours are the red square for spikes, the circle for saws, and the small blue square that must not touch a block.",
            {number("width", "Line thickness", 1.25, 0.25, 4.0)});
-    toggle("level.hitboxes_on_death", "Show Hitboxes on Death", Safe, "Draws hitboxes only after you die.");
+    toggle("level.hitboxes_on_death", "Show Hitboxes on Death", Safe, "Draws hitboxes only after you die.",
+           {number("width", "Line thickness", 1.25, 0.25, 4.0)});
     toggle("level.hitbox_trail", "Show Hitboxes Trail", Safe,
            "Adds the player's past hitboxes to Show Hitboxes and Show Hitboxes on Death. Does nothing without one of them.");
     toggle("level.hitbox_colors", "Hitbox Colours", Safe, "Your own colours for every hitbox drawing.",
