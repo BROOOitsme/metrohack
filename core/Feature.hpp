@@ -32,6 +32,11 @@ struct Option {
     bool set(Value const& next);
     void reset() { value = fallback; }
 
+    /// How much one notch of the mouse wheel changes a number: a round amount, about a hundredth of its range.
+    double step() const;
+    /// Moves a number by that many notches, along round values. False if nothing changed.
+    bool scroll(int notches);
+
     bool asBool() const { return std::get<bool>(value); }
     int asInt() const { return std::get<int>(value); }
     float asFloat() const { return static_cast<float>(std::get<double>(value)); }

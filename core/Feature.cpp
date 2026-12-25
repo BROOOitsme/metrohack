@@ -28,6 +28,27 @@ bool toNumber(Value const& value, double& out) {
 
 } // namespace
 
+double Option::step() const {
+    bool const whole = type == OptionType::Int;
+    double const smallest = whole ? 1 : 0.01; // the menu shows two decimals
+    if (max <= min) return whole ? 1 : 0.1;   // no range to go by
+    double const wanted = (max - min) / 100;
+    double const power = std::pow(10, std::floor(std::log10(wanted)));
+    double const lead = wanted / power;
+    double const round = lead < 1.5 ? 1 : lead < 3.5 ? 2 : lead < 7.5 ? 5 : 10;
+    return std::max(smallest, round * power);
+}
+
+bool Option::scroll(int notches) {
+    double now = 0;
+    if ((type != OptionType::Int && type != OptionType::Float) || notches == 0 || !toNumber(value, now)) return false;
+    double const by = step(), at = now / by;
+    constexpr double Slack = 1e-6; // 0.3 / 0.1 is a little less than 3
+    double const line = notches > 0 ? std::floor(at + Slack) + notches : std::ceil(at - Slack) + notches;
+    auto const before = value;
+    return set(std::round(line * by * 1e4) / 1e4) && value != before;
+}
+
 bool Option::set(Value const& next) {
     double number = 0;
     switch (type) {
@@ -48,12 +69,13 @@ bool Option::set(Value const& next) {
         }
         case OptionType::Float:
             if (!toNumber(next, number)) return false;
-            value = std::clamp(number, min, max);
+            value = max > min ? std::clamp(number, min, max) : number;
             return true;
         case OptionType::Int:
         case OptionType::Choice:
             if (!toNumber(next, number)) return false;
-            value = static_cast<int>(std::lround(std::clamp(number, min, max)));
+            if (max > min || type == OptionType::Choice) number = std::clamp(number, min, max);
+            value = static_cast<int>(std::lround(std::clamp(number, -1e9, 1e9)));
             return true;
     }
     return false;

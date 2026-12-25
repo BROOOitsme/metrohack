@@ -36,6 +36,8 @@ namespace ui {
 
 namespace {
 
+constexpr double WheelHold = 0.6; ///< seconds the mouse wheel stays with what it was turning
+
 ImFont* g_regular = nullptr;
 ImFont* g_bold = nullptr;
 
@@ -54,6 +56,10 @@ struct MenuState {
     std::unordered_map<ImGuiID, float> popupHeights;
     std::unordered_map<ImGuiID, float> glow; ///< on/off animation per switch
     ImGuiID typingIn = 0;
+    ImGuiID wheelOwner = 0;     ///< the number the mouse wheel is changing; 0: a list is scrolling
+    double wheelUntil = 0;      ///< until then it stays that way, unless the mouse moves
+    float wheelRest = 0;        ///< part of a notch, from touchpads
+    bool wheelTaken = false;    ///< a number answered for the wheel in this frame
     float cellWidth = 0;        ///< of the cell being drawn; 0: the whole row
     bool focusSearch = false;   ///< the menu just opened
     bool typedSearch = false;   ///< someone started typing
@@ -182,6 +188,34 @@ bool numberField(std::string const& shown, ImU32 color, Drag drag) {
     return changed;
 }
 
+/// Notches turned on the number just drawn. A list that scrolls past under the mouse must not
+/// change its numbers, nor a number give way to the next one, so who had the wheel keeps it.
+int wheelNotches() {
+    auto const& io = ImGui::GetIO();
+    ImGuiID const id = ImGui::GetItemID();
+    bool const held = ImGui::GetTime() < g_menu.wheelUntil;
+    if (held ? g_menu.wheelOwner != id : !ImGui::IsItemHovered()) return 0;
+    if (ImGui::IsItemActive()) return 0; // being dragged or typed in
+    // Not ours yet: this notch has already moved the list, and brought the number here.
+    bool const ready = ImGui::GetKeyOwner(ImGuiKey_MouseWheelY) == id;
+    ImGui::SetKeyOwner(ImGuiKey_MouseWheelY, id); // the list around it stays where it is
+    if (io.MouseWheel == 0 || !ready) return 0;
+    if (g_menu.wheelOwner != id) g_menu.wheelRest = 0;
+    g_menu.wheelOwner = id;
+    g_menu.wheelUntil = ImGui::GetTime() + WheelHold;
+    g_menu.wheelTaken = true;
+    constexpr float Notch = 1.2f; // what the game's mouse code makes of one
+    float const turned = io.MouseWheel / Notch;
+    if (std::abs(turned) >= 0.5f) {
+        g_menu.wheelRest = 0;
+        return int(std::lround(turned));
+    }
+    g_menu.wheelRest += turned;
+    int const whole = int(g_menu.wheelRest);
+    g_menu.wheelRest -= float(whole);
+    return whole;
+}
+
 std::string trimmed(double value) {
     char buffer[32];
     std::snprintf(buffer, sizeof buffer, "%.2f", value);
@@ -225,6 +259,7 @@ void optionRow(Option& o, bool lit = false) {
                 return ImGui::DragInt("##v", &v, speed, int(o.min), int(o.max), "%d", ImGuiSliderFlags_AlwaysClamp);
             });
             if (changed) o.set(v);
+            changed |= o.scroll(wheelNotches());
             break;
         }
         case OptionType::Float: {
@@ -234,6 +269,7 @@ void optionRow(Option& o, bool lit = false) {
                 return ImGui::DragFloat("##v", &v, speed, float(o.min), float(o.max), "%.2f", ImGuiSliderFlags_AlwaysClamp);
             });
             if (changed) o.set(double(v));
+            changed |= o.scroll(wheelNotches());
             break;
         }
         case OptionType::Text: {
@@ -843,8 +879,14 @@ void drawMenu() {
     applyStyle();
     drawCorners(g_menu.openness);
     ImGui::PushFont(g_regular, px(theme::FontSize));
+    if (io.MouseDelta.x != 0 || io.MouseDelta.y != 0) g_menu.wheelUntil = 0;
+    g_menu.wheelTaken = false;
     for (auto& tab : layout.tabs) drawTab(tab, easeInOut(g_menu.openness));
     ImGui::PopFont();
+    if (io.MouseWheel != 0 && !g_menu.wheelTaken) {
+        g_menu.wheelOwner = 0;
+        g_menu.wheelUntil = ImGui::GetTime() + WheelHold;
+    }
     g_menu.searchChanged = false;
 }
 

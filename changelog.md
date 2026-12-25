@@ -1,3 +1,6 @@
+# v0.1.5
+- Point at any number in the menu and turn the mouse wheel to change it
+
 # v0.1.4
 - Show Hitboxes and Show Hitboxes on Death each have their own Line thickness setting
 

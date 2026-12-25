@@ -44,6 +44,10 @@ static Registry fresh() {
     return r;
 }
 
+static double number(Option const& o) {
+    return o.type == OptionType::Int ? o.asInt() : std::get<double>(o.value);
+}
+
 static void options() {
     auto r = fresh();
     auto& speed = r.get("speedhack.speed").option("speed");
@@ -58,6 +62,35 @@ static void options() {
     CHECK(accent.set(Color{5, -1, .5f, 1}) && accent.asColor() == (Color{1, 0, .5f, 1}));
     accent.reset();
     CHECK(accent.value == accent.fallback);
+
+    // The mouse wheel: steps that fit the range, along round values.
+    auto step = [&](char const* id, char const* name) { return r.get(id).option(name).step(); };
+    auto is = [](double got, double want) { return std::abs(got - want) < 1e-9; };
+    CHECK(is(step("level.hitboxes", "width"), 0.05) && is(step("speedhack.speed", "speed"), 0.1));
+    CHECK(is(step("display.fps", "limit"), 10) && is(step("level.auto_deafen", "percent"), 1));
+    CHECK(is(step("status.display", "opacity"), 0.01) && is(step("level.random_seed", "seed"), 10000));
+    auto& width = r.get("level.hitboxes").option("width");
+    CHECK(width.scroll(1) && is(std::get<double>(width.value), 1.3) && width.scroll(-1) && is(std::get<double>(width.value), 1.25));
+    width.set(1.27); // off the round values: up and down go to the nearest one
+    CHECK(width.scroll(1) && is(std::get<double>(width.value), 1.3));
+    width.set(1.27);
+    CHECK(width.scroll(-1) && is(std::get<double>(width.value), 1.25) && width.scroll(3) && is(std::get<double>(width.value), 1.4));
+    CHECK(width.scroll(1000) && width.asFloat() == 4.f && !width.scroll(1) && width.scroll(-1) && is(std::get<double>(width.value), 3.95));
+    auto& fps = r.get("display.fps").option("limit");
+    CHECK(fps.scroll(1) && fps.asInt() == 250 && !fps.scroll(0));
+    CHECK(!accent.scroll(1) && !corner.scroll(1));
+    for (auto& f : r.all()) for (auto& o : f.options) { // from one end to the other, and back
+        if (o.type != OptionType::Int && o.type != OptionType::Float) continue;
+        CHECK(o.step() > 0 && (o.type == OptionType::Float || o.step() == std::floor(o.step())));
+        int up = 0, down = 0;
+        o.set(o.min);
+        while (o.scroll(1) && ++up < 1000) {}
+        CHECK(number(o) == o.max && up <= 160);
+        while (o.scroll(-1) && ++down < 1000) {}
+        CHECK(number(o) == o.min && down <= 160);
+    }
+    Option open{"x", "X", OptionType::Float, 0.0, 0.0, 0, 0, {}}, count{"y", "Y", OptionType::Int, 0, 0, 0, 0, {}};
+    CHECK(is(open.step(), 0.1) && count.step() == 1 && open.scroll(-3) && is(number(open), -0.3) && count.scroll(7) && count.asInt() == 7);
 }
 
 static void lookup() {
