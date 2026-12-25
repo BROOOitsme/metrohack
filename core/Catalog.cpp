@@ -265,7 +265,7 @@ void registerCatalog(Registry& r) {
     toggle("cosmetic.wave_pulse", "Wave Pulse Size", Safe,
            "Scales how far the wave trail pulses. 0 turns pulsing off.",
            {number("scale", "Pulse", 1.0, 0.0, 10.0)});
-    toggle("cosmetic.no_wave_pulse", "No Wave Pulse", Safe, "The wave trail stops pulsing to the music.");
+    toggle("cosmetic.no_wave_pulse", "No Wave Pulse", Safe, "The wave trail stops pulsing to the music and stays at its thickest.");
     toggle("cosmetic.no_portal_circle", "No Portal Circle", Safe, "Hides the circle a portal makes around you.");
     toggle("cosmetic.no_particles_classic", "No Particles Classic", Safe,
            "Hides every particle effect in the whole game, menus included.");

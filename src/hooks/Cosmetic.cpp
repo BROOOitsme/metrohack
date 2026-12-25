@@ -156,7 +156,8 @@ class $modify(HardStreak) {
         float const oldPulse = m_pulseSize;
         if (solid.active()) m_isSolid = true;
         static auto& noPulse = feature("cosmetic.no_wave_pulse");
-        if (noPulse.active()) m_pulseSize = 1.f;
+        constexpr float Loudest = 2.5f; // the game: 0.4 + 2.1 * how loud the song is, from 0 to 1
+        if (noPulse.active()) m_pulseSize = Loudest;
         else if (pulse.active()) m_pulseSize = 1.f + (m_pulseSize - 1.f) * pulseScale.asFloat();
         HardStreak::updateStroke(dt);
         m_isSolid = wasSolid;

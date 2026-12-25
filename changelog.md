@@ -1,3 +1,6 @@
+# v0.1.7
+- No Wave Pulse keeps the wave trail at its thickest
+
 # v0.1.6
 - Solid Wave Trail is fully opaque, and in front of everything but your icon
 

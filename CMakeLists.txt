@@ -3,7 +3,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
-project(MetroHack VERSION 0.1.6 LANGUAGES CXX)
+project(MetroHack VERSION 0.1.7 LANGUAGES CXX)
 
 # Game-independent logic. Builds and tests on any machine, no Geode needed.
 add_library(metro-core STATIC

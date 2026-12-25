@@ -113,7 +113,7 @@ std::string_view frenchDescription(std::string_view id) {
         {"cosmetic.no_wave_trail", "Cache la traînée de la wave."},
         {"cosmetic.solid_wave", "Dessine la traînée de la wave d'une seule couleur opaque, devant tout sauf ton icône."},
         {"cosmetic.wave_pulse", "Règle à quel point la traînée de la wave pulse. 0 arrête la pulsation."},
-        {"cosmetic.no_wave_pulse", "La traînée de la wave ne pulse plus avec la musique."},
+        {"cosmetic.no_wave_pulse", "La traînée de la wave ne pulse plus avec la musique et garde son épaisseur maximale."},
         {"cosmetic.no_portal_circle", "Cache le cercle qu'un portail fait autour de toi."},
         {"cosmetic.no_particles_classic", "Cache tous les effets de particules du jeu, menus compris."},
         {"cosmetic.force_ghost", "Laisse des images fantômes derrière toi dans tous les niveaux."},
