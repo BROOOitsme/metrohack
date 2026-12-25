@@ -12,6 +12,7 @@
 #include <Geode/modify/RingObject.hpp>
 #include <Geode/modify/ShaderLayer.hpp>
 
+#include <optional>
 #include <utility>
 
 using namespace geode::prelude;
@@ -122,11 +123,30 @@ class $modify(PlayerObject) {
 };
 
 class $modify(HardStreak) {
+    struct Fields {
+        std::optional<ccBlendFunc> blend; ///< the game's own, while the trail is solid
+    };
+
+    /// The game adds the trail's light to what is behind it. Solid means it covers that instead.
+    void updateBlend(bool solid) {
+        constexpr ccBlendFunc Covering{GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA};
+        auto& original = m_fields->blend;
+        auto const now = getBlendFunc();
+        if (solid && (now.src != Covering.src || now.dst != Covering.dst)) {
+            original = now;
+            setBlendFunc(Covering);
+        } else if (!solid && original) {
+            setBlendFunc(*original);
+            original.reset();
+        }
+    }
+
     void updateStroke(float dt) {
         static auto& off = feature("cosmetic.no_wave_trail");
         static auto& solid = feature("cosmetic.solid_wave");
         static auto& pulse = feature("cosmetic.wave_pulse");
         static auto& pulseScale = option("cosmetic.wave_pulse", "scale");
+        updateBlend(solid.active());
         if (off.active()) {
             this->clear();
             return;

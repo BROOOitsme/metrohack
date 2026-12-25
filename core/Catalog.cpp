@@ -261,7 +261,7 @@ void registerCatalog(Registry& r) {
     toggle("cosmetic.no_ghost_trail", "No Ghost Trail", Safe,
            "Hides the afterimages made by ghost trail triggers.");
     toggle("cosmetic.no_wave_trail", "No Wave Trail", Safe, "Hides the wave trail.");
-    toggle("cosmetic.solid_wave", "Solid Wave Trail", Safe, "Draws the wave trail in one colour.");
+    toggle("cosmetic.solid_wave", "Solid Wave Trail", Safe, "Draws the wave trail in one solid colour, in front of everything but your icon.");
     toggle("cosmetic.wave_pulse", "Wave Pulse Size", Safe,
            "Scales how far the wave trail pulses. 0 turns pulsing off.",
            {number("scale", "Pulse", 1.0, 0.0, 10.0)});

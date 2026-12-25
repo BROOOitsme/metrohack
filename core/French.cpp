@@ -111,7 +111,7 @@ std::string_view frenchDescription(std::string_view id) {
         {"cosmetic.no_trail", "Cache la traînée normale."},
         {"cosmetic.no_ghost_trail", "Cache les images fantômes créées par les triggers de ghost trail."},
         {"cosmetic.no_wave_trail", "Cache la traînée de la wave."},
-        {"cosmetic.solid_wave", "Dessine la traînée de la wave d'une seule couleur."},
+        {"cosmetic.solid_wave", "Dessine la traînée de la wave d'une seule couleur opaque, devant tout sauf ton icône."},
         {"cosmetic.wave_pulse", "Règle à quel point la traînée de la wave pulse. 0 arrête la pulsation."},
         {"cosmetic.no_wave_pulse", "La traînée de la wave ne pulse plus avec la musique."},
         {"cosmetic.no_portal_circle", "Cache le cercle qu'un portail fait autour de toi."},

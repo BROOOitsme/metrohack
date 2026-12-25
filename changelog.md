@@ -1,3 +1,6 @@
+# v0.1.6
+- Solid Wave Trail is fully opaque, and in front of everything but your icon
+
 # v0.1.5
 - Point at any number in the menu and turn the mouse wheel to change it
 

@@ -89,6 +89,7 @@ class $modify(MetroPlayLayer, PlayLayer) {
         bool hidPracticeButtons = false;
         std::optional<bool> gamePracticeMusic; // the game's own setting, while ours replaces it
         std::optional<std::pair<int, int>> gameOrder; // of both players, while ours replaces it
+        std::array<std::optional<int>, 2> trailOrder; ///< of the wave trails, while Solid Wave Trail lifts them
         bool startedPractice = false;
         bool ghostForced = false;
         bool randomLook = false;
@@ -361,6 +362,24 @@ class $modify(MetroPlayLayer, PlayLayer) {
         if (object->m_activeDetailColorID > 0) object->m_activeDetailColorID = White;
     }
 
+    static constexpr int AboveEverything = 10000;
+
+    /// Solid Wave Trail: in front of every object for as long as there is a trail to see.
+    static bool liftWaveTrail(PlayerObject* player, std::optional<int>& original) {
+        static auto& solid = feature("cosmetic.solid_wave");
+        auto* trail = player->m_waveTrail;
+        if (!trail) return false;
+        bool const lifted = solid.active() && (player->m_isDart || trail->m_nBufferCount > 0);
+        if (lifted && trail->getZOrder() != AboveEverything - 1) {
+            original = trail->getZOrder();
+            trail->setZOrder(AboveEverything - 1);
+        } else if (!lifted && original) {
+            trail->setZOrder(*original);
+            original.reset();
+        }
+        return lifted;
+    }
+
     void updatePlayerOrder() {
         static auto& p1Top = feature("cosmetic.p1_on_top");
         static auto& top = feature("cosmetic.player_on_top");
@@ -368,12 +387,14 @@ class $modify(MetroPlayLayer, PlayLayer) {
         auto& original = m_fields->gameOrder;
         // Outside dual mode Player 2 waits in another layer.
         bool const together = m_player1->getParent() == m_player2->getParent();
-        bool const wanted = top.active() || (p1Top.active() && together);
+        // The icon stays in front of its trail, so it goes up with it.
+        bool const liftedFirst = liftWaveTrail(m_player1, m_fields->trailOrder[0]), liftedSecond = liftWaveTrail(m_player2, m_fields->trailOrder[1]);
+        bool const above = top.active() || liftedFirst || liftedSecond;
+        bool const wanted = above || (p1Top.active() && together);
         if (wanted && !original) original = {m_player1->getZOrder(), m_player2->getZOrder()};
         if (!original) return;
-        constexpr int AboveEverything = 10000;
         auto [first, second] = *original;
-        if (top.active()) first = second = AboveEverything;
+        if (above) first = second = AboveEverything;
         if (p1Top.active() && together) first = std::max(first, second + 1);
         if (m_player1->getZOrder() != first) m_player1->setZOrder(first);
         if (m_player2->getZOrder() != second) m_player2->setZOrder(second);
